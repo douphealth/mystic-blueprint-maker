@@ -415,7 +415,7 @@ const Index = () => {
 
   // ── Landing ──
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center px-5">
+    <div className="min-h-screen bg-background flex flex-col items-center px-5 overflow-x-clip">
       <FloatingParticles />
       <main className="relative z-10 text-center max-w-lg w-full min-h-[100svh] flex flex-col justify-center py-10">
         {/* Ambient rings */}

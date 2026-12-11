@@ -1,3 +1,4 @@
+import { resetConsent } from "@/lib/analytics";
 
 /**
  * Footer on every screen: the entertainment framing, and the terms, refund and
@@ -28,6 +29,13 @@ const LegalFooter = ({ className = "" }: { className?: string }) => (
       >
         Contact
       </a>
+      <button
+        type="button"
+        onClick={resetConsent}
+        className="underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground"
+      >
+        Cookie settings
+      </button>
     </nav>
     <p className="text-[11px] text-muted-foreground">
       © {new Date().getFullYear()}{" "}
