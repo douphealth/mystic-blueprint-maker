@@ -66,11 +66,30 @@ export function loadAnalytics(): void {
     ad_personalization: "denied",
   });
   window.gtag("js", new Date());
-  window.gtag("config", GA_MEASUREMENT_ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  window.gtag("config", GA_MEASUREMENT_ID, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    page_location: safePageLocation(),
+  });
   const s = document.createElement("script");
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   document.head.appendChild(s);
+}
+
+/**
+ * The page address without anything personal: email links carry the name and
+ * birth date in the fragment, and restore/payment links carry tokens and
+ * session ids in the query. Only campaign (utm_*) tags are kept.
+ */
+export function safePageLocation(href: string = window.location.href): string {
+  const u = new URL(href);
+  const keep = new URLSearchParams();
+  u.searchParams.forEach((v, k) => {
+    if (k.startsWith("utm_")) keep.append(k, v);
+  });
+  const q = keep.toString();
+  return u.origin + u.pathname + (q ? `?${q}` : "");
 }
 
 /** Load GA on page start if the visitor already said yes on an earlier visit. */

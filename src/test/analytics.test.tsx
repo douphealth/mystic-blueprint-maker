@@ -7,6 +7,7 @@ import {
   GA_MEASUREMENT_ID,
   __resetAnalyticsForTests,
   resetConsent,
+  safePageLocation,
   trackEvent,
 } from "../lib/analytics";
 
@@ -62,5 +63,17 @@ describe("analytics consent", () => {
     React.act(() => resetConsent());
     expect(screen.getByRole("dialog", { name: "Analytics choice" })).toBeTruthy();
     expect(localStorage.getItem(CONSENT_KEY)).toBeNull();
+  });
+
+  it("never sends names, birth dates, tokens or session ids in the page address", () => {
+    expect(
+      safePageLocation("https://blueprint.mysticaldigits.com/#name=Grace%20Moore&dob=1985-03-21&from=email"),
+    ).toBe("https://blueprint.mysticaldigits.com/");
+    expect(safePageLocation("https://blueprint.mysticaldigits.com/restore?token=abc123&utm_source=brevo")).toBe(
+      "https://blueprint.mysticaldigits.com/restore?utm_source=brevo",
+    );
+    expect(safePageLocation("https://blueprint.mysticaldigits.com/payment-success?session_id=cs_live_x")).toBe(
+      "https://blueprint.mysticaldigits.com/payment-success",
+    );
   });
 });
