@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import ConsentBanner from "@/components/ConsentBanner";
 import Index from "./pages/Index.tsx";
 // Everything except the landing page is split out, so a first visit downloads
 // only what the intake needs.
@@ -18,6 +19,7 @@ const NotFound = lazy(() => import("./pages/NotFound.tsx"));
 const App = () => (
     <AuthProvider>
       <Toaster />
+      <ConsentBanner />
       <BrowserRouter>
         <ErrorBoundary>
           <Suspense fallback={<div className="min-h-screen bg-background" />}>

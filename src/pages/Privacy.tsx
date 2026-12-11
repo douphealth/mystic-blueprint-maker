@@ -43,13 +43,22 @@ const Privacy = () => (
     <p>
       The app keeps your name, birth date, email address and whether you've unlocked the Premium Edition in your
       browser's local storage, so you don't have to type them again. Clearing your browser data removes them. The
-      Blueprint app itself doesn't set advertising or analytics cookies.
+      Blueprint app doesn't set advertising cookies.
+    </p>
+
+    <h2>Analytics (only if you allow it)</h2>
+    <p>
+      If you choose "Allow analytics", we load Google Analytics 4, which sets first-party cookies to count visits,
+      sign-ups and PDF downloads. Your name, birth date and email are never sent to it, and Google signals and ad
+      personalisation are off. If you choose "No thanks", or don't answer, it doesn't load at all. You can change
+      your choice any time with "Cookie settings" at the bottom of the page.
     </p>
 
     <h2>Who processes it for us</h2>
     <ul>
       <li>Cloudflare: hosting, and relaying the sign-up form.</li>
       <li>Brevo: sending our emails and keeping the mailing list.</li>
+      <li>Google: visit statistics (Google Analytics), only if you allow it.</li>
       <li>Stripe: payments and receipts.</li>
       <li>Our WordPress site at mysticaldigits.com: the record of Premium Edition purchases.</li>
     </ul>

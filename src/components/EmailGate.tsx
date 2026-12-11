@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Mail, Sparkles, CheckCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { submitLifePathLead } from "@/lib/lifePathLead";
+import { trackEvent } from "@/lib/analytics";
 import { formatIsoDateLocal } from "@/lib/localDate";
 import { FREE_PAGE_COUNT } from "@/lib/editions";
 
@@ -62,6 +63,8 @@ const EmailGate = ({ userName, birthDate, onComplete }: EmailGateProps) => {
       setEmailSentSuccessfully(false);
       setEmailErrorMessage(leadError instanceof Error ? leadError.message : String(leadError));
     }
+
+    if (delivered) trackEvent("generate_lead", { lead_source: "blueprint_email_gate" });
 
     setSent(true);
     setSending(false);

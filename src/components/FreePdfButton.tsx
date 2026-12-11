@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { type NumerologyProfile } from "@/lib/numerology";
 import { FREE_PAGE_COUNT, blueprintSlug } from "@/lib/editions";
 import { useToast } from "@/hooks/use-toast";
+import { trackEvent } from "@/lib/analytics";
 
 interface FreePdfButtonProps {
   profile: NumerologyProfile;
@@ -38,6 +39,8 @@ const FreePdfButton = ({ profile, name, autoDownload }: FreePdfButtonProps) => {
       const { generateBlueprintPdf } = await import("@/lib/blueprintPdf");
       const doc = generateBlueprintPdf(profile, name);
       doc.save(blueprintFileName(name));
+      // generic file name only: the real one contains the visitor's name
+      trackEvent("file_download", { file_name: "free-blueprint.pdf", file_extension: "pdf", link_text: "free_blueprint_pdf" });
       setDone(true);
       setTimeout(() => setDone(false), 2500);
     } catch (err: unknown) {

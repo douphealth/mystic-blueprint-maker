@@ -32,3 +32,6 @@ _*
 
 # Vite config temp files
 vite.config.ts.timestamp-*.mjs
+
+# Cloudflare Pages config files must be committed
+!public/_headers
