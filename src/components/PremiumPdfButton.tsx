@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
 import { Download, FileText, Loader2, CheckCircle, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type NumerologyProfile } from "@/lib/numerology";
@@ -62,20 +61,17 @@ const PremiumPdfButton = ({ profile, name, autoDownload }: PremiumPdfButtonProps
   }, [autoDownload]);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2 }}
+    <div
       className="rounded-3xl border border-primary/40 bg-card/70 p-5 shadow-gold/30 mb-8 text-center"
     >
       <div className="flex items-center justify-center gap-2 mb-2 text-primary">
         <Crown className="w-4 h-4" />
-        <span className="font-ui text-[10px] tracking-[0.22em] uppercase">Premium Edition · Unlocked</span>
+        <span className="font-ui text-xs tracking-[0.12em] uppercase">Premium Edition · Unlocked</span>
       </div>
       <h3 className="font-display text-xl text-gradient-gold mb-2">
         Your {PREMIUM_PAGE_COUNT}-page Premium Edition
       </h3>
-      <p className="font-body text-sm text-muted-foreground mb-4 max-w-xl mx-auto">
+      <p className="font-body text-base text-foreground/85 mb-4 max-w-xl mx-auto">
         Nine deep sections built from your exact numbers — shadow pattern analysis, the relationship map, career and
         purpose alignment, wealth and legacy settings, personal codes, the full life phase map, growth prompts, a
         month-by-month forecast, an operating system and printable journals.
@@ -102,10 +98,10 @@ const PremiumPdfButton = ({ profile, name, autoDownload }: PremiumPdfButtonProps
           </>
         )}
       </Button>
-      <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-muted-foreground/60 font-ui tracking-wide">
+      <div className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground font-ui tracking-wide">
         <FileText className="w-3 h-3" /> Generated in your browser — download it again any time from this page.
       </div>
-    </motion.div>
+    </div>
   );
 };
 

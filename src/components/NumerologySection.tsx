@@ -1,13 +1,16 @@
-import { motion, useInView } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { getNumberCategory, getCategoryColor } from "@/lib/numerology";
 import type { NumberInterpretation } from "@/lib/interpretations";
-import { useRef } from "react";
 
 interface NumerologySectionProps {
-  icon: string;
+  id: string;
+  /** What this number is, e.g. "Life Path". */
+  label: string;
   number: number;
   interpretation?: NumberInterpretation;
-  index: number;
+  /** Before the email step: the number and its one-line meaning only. */
+  summaryOnly?: boolean;
+  defaultOpen?: boolean;
 }
 
 // Belt-and-braces: this component dereferences `interpretation` during render,
@@ -21,122 +24,59 @@ const FALLBACK_INTERPRETATION: NumberInterpretation = {
     "This number could not be derived from the details provided. Reload the page and enter your full birth name using Latin letters for a complete chart.",
 };
 
-const NumerologySection = ({ icon, number, interpretation = FALLBACK_INTERPRETATION, index }: NumerologySectionProps) => {
-  const category = getNumberCategory(number);
-  const color = getCategoryColor(category);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
+const NumerologySection = ({
+  id, label, number, interpretation = FALLBACK_INTERPRETATION, summaryOnly = false, defaultOpen = false,
+}: NumerologySectionProps) => {
+  const color = getCategoryColor(getNumberCategory(number));
+  const paragraphs = (interpretation.fullText || "").split("\n\n").filter(Boolean);
 
-  const paragraphs = (interpretation.fullText || "").split('\n\n').filter(Boolean);
+  const head = (
+    <>
+      <span
+        className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full border font-display text-2xl font-bold"
+        style={{ color, borderColor: color }}
+      >
+        {number || "–"}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-ui text-xs text-muted-foreground">{label}</span>
+        <span role="heading" aria-level={2} className="block font-display text-lg leading-snug text-foreground md:text-xl">
+          {interpretation.title}
+        </span>
+        <span className="mt-1 block font-body text-base leading-relaxed text-foreground/85 md:text-lg">
+          {interpretation.shortDesc}
+        </span>
+      </span>
+    </>
+  );
+
+  if (summaryOnly) {
+    return (
+      <section id={id} className="flex scroll-mt-4 items-start gap-4 rounded-xl border border-border bg-card-gradient p-4 md:p-5">
+        {head}
+      </section>
+    );
+  }
 
   return (
-    <motion.section
-      ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: 0.1 }}
-      className="relative bg-card-gradient rounded-xl border border-border/50 p-5 md:p-8 overflow-hidden group"
-    >
-      {/* Animated ambient glow */}
-      <motion.div
-        className="absolute -top-20 -right-20 w-48 h-48 rounded-full"
-        style={{ background: `radial-gradient(circle, ${color}, transparent 70%)` }}
-        initial={{ opacity: 0, scale: 0.5 }}
-        animate={isInView ? { opacity: [0.04, 0.1, 0.04], scale: [0.8, 1.1, 0.8] } : {}}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-      />
-
-      {/* Animated top accent line */}
-      <motion.div
-        className="absolute top-0 left-0 h-px"
-        style={{ background: `linear-gradient(90deg, transparent, ${color}, transparent)` }}
-        initial={{ width: "0%" }}
-        animate={isInView ? { width: "100%" } : {}}
-        transition={{ duration: 1, delay: 0.3, ease: "easeOut" }}
-      />
-
-      <div className="relative z-10">
-        {/* Header */}
-        <div className="flex items-baseline gap-3 mb-4">
-          <motion.span
-            className="text-sm"
-            style={{ color: `${color}cc` }}
-            animate={isInView ? { rotate: [0, 5, -5, 0], scale: [1, 1.1, 1] } : {}}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          >
-            {icon}
-          </motion.span>
-          <h2 className="font-display text-lg md:text-xl text-foreground flex-1">
-            {interpretation.title}
-          </h2>
-          <motion.span
-            className="font-display text-2xl font-bold"
-            style={{ color }}
-            animate={isInView ? { textShadow: [`0 0 10px ${color}00`, `0 0 20px ${color}60`, `0 0 10px ${color}00`] } : {}}
-            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-          >
-            {number}
-          </motion.span>
+    <details id={id} open={defaultOpen} className="group scroll-mt-4 rounded-xl border border-border bg-card-gradient">
+      <summary className="flex cursor-pointer list-none items-start gap-4 rounded-xl p-4 md:p-5 [&::-webkit-details-marker]:hidden">
+        {head}
+        <ChevronDown aria-hidden="true" className="mt-4 h-5 w-5 flex-shrink-0 text-primary transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="px-4 pb-5 md:px-6">
+        <p className="mb-3 font-ui text-sm text-primary">{interpretation.keywords.join(" · ")}</p>
+        <div className="space-y-3 font-body text-lg leading-relaxed text-foreground/90">
+          {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
         </div>
-
-        {/* Keywords with stagger */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {interpretation.keywords.map((kw, i) => (
-            <motion.span
-              key={kw}
-              initial={{ opacity: 0, x: -10 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ delay: 0.3 + i * 0.1 }}
-              className="font-ui text-[10px] tracking-wider uppercase text-muted-foreground px-2 py-0.5 rounded-full border border-border/40 bg-muted/20"
-            >
-              {kw}
-            </motion.span>
-          ))}
-        </div>
-
-        {/* Quote with animated border */}
-        <motion.div
-          className="mb-5 border-l-2 pl-4"
-          style={{ borderColor: `${color}30` }}
-          initial={{ opacity: 0, x: -20 }}
-          animate={isInView ? { opacity: 1, x: 0 } : {}}
-          transition={{ delay: 0.4, duration: 0.5 }}
-        >
-          <p className="text-gold-light/80 font-body text-base md:text-lg leading-relaxed italic">
-            {interpretation.shortDesc}
-          </p>
-        </motion.div>
-
-        {/* Body paragraphs with stagger */}
-        <div className="font-body text-[15px] md:text-base text-foreground/80 leading-[1.8] space-y-3">
-          {paragraphs.map((p, i) => (
-            <motion.p
-              key={i}
-              initial={{ opacity: 0, y: 15 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.5 + i * 0.2, duration: 0.5 }}
-            >
-              {p}
-            </motion.p>
-          ))}
-        </div>
-
-        {/* Famous people */}
         {interpretation.famousPeople && (
-          <motion.div
-            className="mt-5 pt-4 border-t border-border/20"
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            transition={{ delay: 0.8 }}
-          >
-            <p className="font-ui text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-1.5">
-              Notable {number}s
-            </p>
-            <p className="font-body text-sm text-foreground/60">{interpretation.famousPeople.join(" · ")}</p>
-          </motion.div>
+          <p className="mt-4 border-t border-border/60 pt-3 font-ui text-sm text-foreground/80">
+            <span className="text-muted-foreground">Also {label} {number}: </span>
+            {interpretation.famousPeople.join(", ")}
+          </p>
         )}
       </div>
-    </motion.section>
+    </details>
   );
 };
 

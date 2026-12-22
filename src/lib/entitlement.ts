@@ -64,6 +64,23 @@ function safeSet(key: string, value: string): void {
   }
 }
 
+function safeRemove(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* storage unavailable, so nothing was kept either */
+  }
+}
+
+/**
+ * Takes the saved name, birth date and email off this device. A purchase stays
+ * unlocked, along with the email it is recorded against.
+ */
+export function forgetReading(): void {
+  safeRemove(PROFILE_KEY);
+  if (!isPremiumUnlocked()) safeRemove(EMAIL_KEY);
+}
+
 /** Remember the identity behind the reading so a later page can rebuild it. */
 export function saveProfile(name: string, dob: Date): void {
   if (!name || Number.isNaN(dob.getTime())) return;

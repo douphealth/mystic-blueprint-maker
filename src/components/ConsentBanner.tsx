@@ -28,7 +28,7 @@ const ConsentBanner = () => {
       role="dialog"
       aria-live="polite"
       aria-label="Analytics choice"
-      className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-primary/25 bg-card/95 px-3 py-1.5 font-ui text-[11px] text-muted-foreground shadow-lg backdrop-blur sm:justify-center sm:gap-3 sm:text-xs"
+      className="fixed inset-x-0 bottom-0 z-50 flex items-center gap-2 border-t border-primary/25 bg-card/95 px-3 py-1.5 font-ui text-xs text-muted-foreground shadow-lg backdrop-blur sm:justify-center sm:gap-3 sm:text-xs"
     >
       <p className="min-w-0 flex-1 truncate sm:flex-none">
         <span className="sm:hidden">Count visits with analytics?</span>
