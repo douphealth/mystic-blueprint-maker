@@ -5,7 +5,7 @@ import { resetConsent } from "@/lib/analytics";
  * privacy pages, so they are one tap away before anyone pays.
  */
 const LegalFooter = ({ className = "" }: { className?: string }) => (
-  <footer className={`text-center pt-6 border-t border-border/20 font-ui text-[11px] text-muted-foreground ${className}`}>
+  <footer className={`text-center pt-6 border-t border-border/20 font-ui text-xs text-muted-foreground ${className}`}>
     <p className="max-w-xl mx-auto leading-relaxed mb-3">
       Numerology is a reflective and entertainment practice. Readings describe themes to think about; they don't
       predict events and aren't medical, legal, financial or relationship advice.
@@ -37,7 +37,7 @@ const LegalFooter = ({ className = "" }: { className?: string }) => (
         Cookie settings
       </button>
     </nav>
-    <p className="text-[11px] text-muted-foreground">
+    <p className="text-xs text-muted-foreground">
       © {new Date().getFullYear()}{" "}
       <a href="https://mysticaldigits.com/" className="hover:text-foreground">
         MysticalDigits.com

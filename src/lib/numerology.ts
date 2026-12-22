@@ -44,9 +44,31 @@ function lifePathTotal(dob: Date): number {
 // Upper-case A-Z letters of a name, with accents removed first. Without this,
 // "José" or "Zoë" silently lost the accented letter (É, Ë have no entry in
 // LETTER_VALUES), so Expression and Soul Urge came out wrong for anyone whose
-// name carries a diacritic.
+// name carries a diacritic. Letters that have no accent to strip are written
+// the way passports spell them (ø -> o, ł -> l, ß -> ss, æ -> ae).
+const SPECIAL_LETTERS: Record<string, string> = {
+  Ø: 'O', Ł: 'L', ẞ: 'SS', Æ: 'AE', Œ: 'OE', Đ: 'D', Ð: 'D', Þ: 'TH', Ħ: 'H', Ŋ: 'NG',
+};
+
 function nameLetters(name: string): string[] {
-  return name.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().split('');
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase() // also turns ß into SS and ı into I
+    .replace(/[ØŁẞÆŒĐÐÞĦŊ]/g, (c) => SPECIAL_LETTERS[c])
+    .split('');
+}
+
+/** Why a typed name cannot be read, or null when it can. */
+export function nameProblem(name: string): string | null {
+  if (!name.trim()) return "Please enter your full birth name.";
+  const letters = nameLetters(name);
+  if (letters.some((c) => /[\p{Lu}\p{Ll}\p{Lo}]/u.test(c) && !LETTER_VALUES[c])) {
+    return "Please write your name in Latin letters (A-Z), the way your passport spells it.";
+  }
+  if (letters.some((c) => /\d/.test(c))) return "Please use letters only, without digits.";
+  if (letters.filter((c) => LETTER_VALUES[c]).length < 2) return "Please enter your full birth name.";
+  return null;
 }
 
 // Sum of all letters in name
@@ -188,22 +210,51 @@ export function calculatePersonalMonth(dob: Date, year: number, month: number): 
   return reduceNumber(py + month);
 }
 
+/**
+ * The year a reading is about. In December that is the coming year: a "year
+ * ahead" that ends in a few days is of no use to anyone.
+ */
+export function readingYear(now: Date = new Date()): number {
+  return now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
+}
+
+/** One Personal Month, always carried together with the month it belongs to. */
+export interface ForecastMonth {
+  year: number;
+  /** 1-12 */
+  month: number;
+  number: number;
+}
+
+/** The current month and the eleven after it, each read from its own year. */
+export function calculateForecast(dob: Date, now: Date = new Date()): ForecastMonth[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+    const year = d.getFullYear();
+    const month = d.getMonth() + 1;
+    return { year, month, number: calculatePersonalMonth(dob, year, month) };
+  });
+}
+
 export interface NumerologyProfile {
   lifePath: number;
   expression: number;
   soulUrge: number;
   personality: number;
   birthday: number;
+  /** Personal Year number for `year`. */
   personalYear: number;
+  year: number;
   hiddenPassion: number[];
   karmicDebt: number[];
   pinnacles: { number: number; ageStart: number; ageEnd: number | null }[];
   challenges: number[];
-  personalMonths: number[];
+  forecast: ForecastMonth[];
 }
 
 export function calculateFullProfile(fullName: string, dob: Date): NumerologyProfile {
-  const currentYear = new Date().getFullYear();
+  const now = new Date();
+  const year = readingYear(now);
   const lifePath = calculateLifePath(dob);
   const expression = calculateExpression(fullName);
   const soulUrge = calculateSoulUrge(fullName);
@@ -215,14 +266,13 @@ export function calculateFullProfile(fullName: string, dob: Date): NumerologyPro
     soulUrge,
     personality,
     birthday: calculateBirthday(dob),
-    personalYear: calculatePersonalYear(dob, currentYear),
+    personalYear: calculatePersonalYear(dob, year),
+    year,
     hiddenPassion: calculateHiddenPassion(fullName),
     karmicDebt: calculateKarmicDebt(dob, fullName),
     pinnacles: calculatePinnacles(dob),
     challenges: calculateChallenges(dob),
-    personalMonths: Array.from({ length: 12 }, (_, i) =>
-      calculatePersonalMonth(dob, currentYear, i + 1)
-    ),
+    forecast: calculateForecast(dob, now),
   };
 }
 

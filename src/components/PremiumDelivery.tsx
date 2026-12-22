@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,20 +66,18 @@ const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
   if (!needsDetails) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
       className="max-w-md mx-auto text-left rounded-2xl border border-border/50 bg-card/60 p-6 mb-8"
     >
       <div className="flex items-start gap-3 mb-4">
         <AlertTriangle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-        <p className="font-body text-sm text-muted-foreground">
+        <p className="font-body text-base text-foreground/85">
           We need the name and birth date your reading was built from — this browser doesn't have them saved. Enter
           them exactly as before and your Premium Edition will be generated immediately.
         </p>
       </div>
 
-      <label className="font-ui text-[10px] tracking-wider text-muted-foreground uppercase">Full birth name</label>
+      <label className="font-ui text-xs tracking-wider text-muted-foreground uppercase">Full birth name</label>
       <Input
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -88,7 +85,7 @@ const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
         className="bg-card/60 border-border/60 text-foreground font-body mt-1.5 mb-4 h-12"
       />
 
-      <label className="font-ui text-[10px] tracking-wider text-muted-foreground uppercase">Date of birth</label>
+      <label className="font-ui text-xs tracking-wider text-muted-foreground uppercase">Date of birth</label>
       <Input
         type="date"
         value={dob}
@@ -104,7 +101,7 @@ const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
       >
         Generate My Premium Edition <ArrowRight className="w-4 h-4 ml-2" />
       </Button>
-    </motion.div>
+    </div>
   );
 };
 

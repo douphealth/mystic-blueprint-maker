@@ -20,7 +20,7 @@ Your shadow is stubbornness and isolation. Your fierce independence can push awa
     title: "The Peacemaker",
     keywords: ["Diplomacy", "Partnership", "Sensitivity", "Harmony"],
     shortDesc: "A natural mediator with profound empathy and the rare gift of uniting opposing forces.",
-    famousPeople: ["Barack Obama", "Madonna", "Emma Watson", "Kanye West"],
+    famousPeople: ["Barack Obama", "Madonna", "Kanye West"],
     fullText: `Your greatest power lies in subtlety. You possess an almost psychic ability to read the emotional currents in any room, sensing tensions that others miss entirely. People trust you instinctively because you genuinely care — and they can feel it. Your patience, your talent for seeing both sides, and your ability to create beauty and harmony make you extraordinary.
 
 Your shadow is self-erasure. You may suppress your own needs to maintain peace, but this breeds resentment. True harmony includes your voice. Being a peacemaker doesn't mean being a doormat. You're here to demonstrate that collaboration creates more powerful outcomes than competition — that connection beats conquest.`,
@@ -110,7 +110,7 @@ Your shadow is crushing self-pressure. The weight of your potential can become p
     title: "The Master Healer",
     keywords: ["Unconditional Love", "Spiritual Teaching", "Healing", "Devotion"],
     shortDesc: "The rarest Master Number — a master teacher devoted to uplifting humanity through selfless love.",
-    famousPeople: ["Albert Einstein (by some calculations)", "Meryl Streep", "Francis of Assisi"],
+    famousPeople: ["Albert Einstein (by some calculations)", "Meryl Streep"],
     fullText: `You embody the rarest and most elevated vibration in numerology. Your capacity to love is so vast it can seem almost inhuman in its scope. You don't just feel for individuals — you feel for humanity itself. This profound empathy, when channeled, gives you the ability to heal at levels others cannot even perceive.
 
 Your shadow is depletion. Living at the 33 vibration requires selflessness that can be consuming without strong boundaries. You may attract codependent relationships or lose yourself in others' pain. The key lesson: you cannot heal the world if you neglect your own healing. Your mission is to be a master teacher of love — demonstrating that unconditional love is the most powerful force in existence.`,

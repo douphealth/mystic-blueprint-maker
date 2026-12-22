@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import FreePdfButton from "../components/FreePdfButton";
 import Index from "../pages/Index";
-import { NumerologyProfile } from "../lib/numerology";
+import { calculateForecast, type NumerologyProfile } from "../lib/numerology";
 import fs from "fs";
 import path from "path";
 
@@ -100,7 +100,8 @@ const mockProfile: NumerologyProfile = {
   karmicDebt: [],
   pinnacles: [],
   challenges: [],
-  personalMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3],
+  year: 2026,
+  forecast: calculateForecast(new Date(1990, 6, 22), new Date(2026, 10, 15)),
 };
 
 describe("MysticalDigits App Tests", () => {
@@ -133,7 +134,7 @@ describe("MysticalDigits App Tests", () => {
     expect(mockSave).toHaveBeenCalledTimes(1);
   });
 
-  it("bypasses intake quiz with name and dob params", async () => {
+  it("bypasses the intake form with name and dob params", async () => {
     const originalSearch = window.location.search;
     Object.defineProperty(window, "location", {
       writable: true,
@@ -174,14 +175,9 @@ describe("MysticalDigits App Tests", () => {
     expect(await screen.findByText(/couldn't read a birth date/i)).toBeInTheDocument();
     expect(screen.queryByText("Invalid Link")).not.toBeInTheDocument();
 
-    // The intake is on the date step, because the name is already known.
-    // findByText, not getByText: AnimatePresence mode="wait" holds the incoming
-    // step back until the outgoing one has finished animating out.
-    expect(await screen.findByText(/Reveal My Blueprint/i)).toBeInTheDocument();
-
-    // And the name we could read is still there, one step back.
-    fireEvent.click(await screen.findByText(/Go back/i));
+    // The name we could read is filled in; only the date is missing.
     expect(await screen.findByDisplayValue("Jane Doe")).toBeInTheDocument();
+    expect(screen.getByLabelText("Year")).toHaveValue("");
 
     Object.defineProperty(window, "location", {
       writable: true,

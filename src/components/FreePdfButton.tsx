@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
 import { Download, FileText, Loader2, CheckCircle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type NumerologyProfile } from "@/lib/numerology";
@@ -64,23 +63,23 @@ const FreePdfButton = ({ profile, name, autoDownload }: FreePdfButtonProps) => {
   }, [autoDownload]);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }} className="rounded-3xl border border-primary/25 bg-card/70 p-5 shadow-gold/20 mb-8 text-center">
+    <div className="rounded-3xl border border-primary/25 bg-card/70 p-5 shadow-gold/20 mb-8 text-center">
       <div className="flex items-center justify-center gap-2 mb-2 text-primary">
         <Sparkles className="w-4 h-4" />
-        <span className="font-ui text-[10px] tracking-[0.22em] uppercase">Unlocked after email capture</span>
+        <span className="font-ui text-xs tracking-[0.12em] uppercase">Your free PDF</span>
       </div>
       <h3 className="font-display text-xl text-gradient-gold mb-2">Download your complete blueprint PDF</h3>
-      <p className="font-body text-sm text-muted-foreground mb-4 max-w-xl mx-auto">
+      <p className="font-body text-base text-foreground/85 mb-4 max-w-xl mx-auto">
         A {FREE_PAGE_COUNT}-page workbook built from your own six numbers — full interpretations, your timing cycle,
         the decision filter, the shadow-to-strategy map, a 30-day activation plan, and printable reflection pages.
       </p>
       <Button onClick={generatePdf} disabled={generating} className="h-auto min-h-[3.25rem] py-3 px-5 w-full sm:w-auto whitespace-normal bg-primary text-primary-foreground hover:bg-gold-light shadow-gold font-display tracking-[0.08em] sm:tracking-[0.13em] uppercase">
         {generating ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Creating Your Workbook…</> : done ? <><CheckCircle className="w-4 h-4 mr-2" />Downloaded</> : <><Download className="w-4 h-4 mr-2" />Download Free Blueprint PDF</>}
       </Button>
-      <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-muted-foreground/60 font-ui tracking-wide">
+      <div className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground font-ui tracking-wide">
         <FileText className="w-3 h-3" /> The PDF is built in your browser — nothing is uploaded to create it.
       </div>
-    </motion.div>
+    </div>
   );
 };
 

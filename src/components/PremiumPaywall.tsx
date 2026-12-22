@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Lock, Heart, TrendingUp, Compass, Lightbulb, Download, Star, Loader2, Zap, Layers } from "lucide-react";
 import RestorePurchase from "@/components/RestorePurchase";
@@ -60,29 +59,20 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-    >
+    <div>
       {/* Divider */}
       <div className="h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent mb-10" />
 
       <div className="text-center mb-8">
-        <motion.div
-          initial={{ scale: 0 }}
-          whileInView={{ scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 200 }}
+        <div
           className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 border border-primary/20 mb-4"
         >
           <Lock className="w-7 h-7 text-primary" />
-        </motion.div>
+        </div>
         <h2 className="font-display text-2xl md:text-3xl text-gradient-gold mb-3">
           Go Deeper — The Premium Edition
         </h2>
-        <p className="font-body text-base text-foreground/60 max-w-md mx-auto leading-relaxed">
+        <p className="font-body text-lg text-foreground/85 max-w-md mx-auto leading-relaxed">
           You've read your six core numbers in a {FREE_PAGE_COUNT}-page workbook. The Premium Edition
           is {PREMIUM_PAGE_COUNT} pages — nine further sections that turn the reading into a working system.
         </p>
@@ -90,34 +80,25 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
 
       {/* What you get — locked modules */}
       <div className="space-y-2.5 max-w-lg mx-auto mb-8">
-        {premiumModules.map((mod, i) => (
-          <motion.div
+        {premiumModules.map((mod) => (
+          <div
             key={mod.title}
-            initial={{ opacity: 0, x: -15 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.06 }}
-            className="flex items-center gap-3.5 rounded-lg p-3.5 border border-border/30 bg-muted/10 group hover:border-primary/20 transition-colors"
+            className="flex items-start gap-3.5 rounded-lg p-3.5 border border-border/30 bg-muted/10 group hover:border-primary/20 transition-colors"
           >
             <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/15 flex items-center justify-center flex-shrink-0">
               <mod.icon className="w-4 h-4 text-primary/70" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-display text-sm text-foreground leading-tight">{mod.title}</h3>
-              <p className="font-ui text-[10px] text-muted-foreground mt-0.5 leading-snug">{mod.desc}</p>
+              <h3 className="font-display text-base text-foreground leading-tight">{mod.title}</h3>
+              <p className="font-ui text-sm text-foreground/75 mt-1 leading-snug">{mod.desc}</p>
             </div>
-            <Lock className="w-3.5 h-3.5 text-muted-foreground/40 flex-shrink-0" />
-          </motion.div>
+          </div>
         ))}
       </div>
 
       {/* CTA */}
       <div className="text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4 }}
+        <div
         >
           <Button
             className="h-auto min-h-14 py-3 px-6 sm:px-14 w-full sm:w-auto max-w-md whitespace-normal text-sm font-display tracking-[0.08em] sm:tracking-[0.15em] uppercase bg-primary text-primary-foreground hover:bg-gold-light border-0 shadow-gold transition-all duration-300"
@@ -130,10 +111,10 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
               "Unlock The Premium Edition — $7.99"
             )}
           </Button>
-          <p className="font-ui text-[11px] text-muted-foreground mt-3 tracking-wider">
+          <p className="font-ui text-xs text-muted-foreground mt-3 tracking-wider">
             $7.99 one-time · No subscription · Instant PDF download
           </p>
-          <p className="font-ui text-[11px] text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
+          <p className="font-ui text-xs text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
             Secure checkout by Stripe. By paying you agree to the{" "}
             <a href="/terms" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">terms</a>.
             {" "}Refunds: see our{" "}
@@ -141,7 +122,7 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
             {" "}How we handle your data:{" "}
             <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">privacy notice</a>.
           </p>
-          <p className="font-ui text-[11px] text-muted-foreground/80 mt-2 max-w-md mx-auto leading-relaxed">
+          <p className="font-ui text-xs text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
             For reflection and entertainment. The Premium Edition explores themes; it doesn't predict outcomes.
           </p>
           {notice && (
@@ -149,27 +130,12 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
               {notice}
             </p>
           )}
-        </motion.div>
+        </div>
 
         {/* The way back in for anyone who already paid. */}
         <RestorePurchase defaultEmail={email} onRestored={onUnlocked} />
       </div>
-
-      {/* Blurred teaser */}
-      <div className="mt-10 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background z-10" />
-        <div aria-hidden="true" className="filter blur-sm opacity-30 pointer-events-none space-y-3">
-          <div className="bg-card-gradient rounded-xl p-6 border border-border/20">
-            <h3 className="font-display text-base text-foreground">Shadow Patterns</h3>
-            <p className="font-body text-sm text-foreground/40 mt-2">Each number has a shadow side: the habit it falls back on under stress. This section looks at how your Life Path and Personality numbers combine, the patterns that can follow, and…</p>
-          </div>
-          <div className="bg-card-gradient rounded-xl p-6 border border-border/20">
-            <h3 className="font-display text-base text-foreground">Relationship Compatibility Blueprint</h3>
-            <p className="font-body text-sm text-foreground/40 mt-2">Your Soul Urge and Personality numbers are read against each Life Path, with the themes numerology associates with each pairing, things to talk about, and…</p>
-          </div>
-        </div>
-      </div>
-    </motion.div>
+    </div>
   );
 };
 

@@ -73,10 +73,12 @@ const Restore = () => {
           <>
             <MailQuestion className="w-10 h-10 text-primary mx-auto mb-5" />
             <h1 className="font-display text-3xl text-gradient-gold mb-3">
-              {entitlement.inconclusive ? "We couldn't check this link just now" : "This unlock link has expired"}
+              {!token ? "Restore your Premium Edition" : entitlement.inconclusive ? "We couldn't check this link just now" : "This unlock link has expired"}
             </h1>
-            <p className="font-body text-sm text-muted-foreground mb-2 max-w-md mx-auto">
-              {entitlement.inconclusive
+            <p className="font-body text-base text-foreground/85 mb-2 max-w-md mx-auto">
+              {!token
+                ? "Enter the email you paid with and we'll send you a link that unlocks it here."
+                : entitlement.inconclusive
                 ? "Please try again in a moment."
                 : "Unlock links work for 24 hours. Enter the email you paid with and we'll send a new one."}
             </p>
@@ -87,7 +89,7 @@ const Restore = () => {
         <div className="mt-8">
           <Button
             variant="ghost"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/#reading")}
             className="font-ui text-xs text-muted-foreground hover:text-foreground tracking-wider"
           >
             Back to my blueprint <ArrowRight className="w-3.5 h-3.5 ml-1.5" />

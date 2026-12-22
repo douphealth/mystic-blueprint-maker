@@ -65,11 +65,13 @@ describe("calculator → Blueprint handoff", () => {
     // The fragment is dropped from the address bar, the query string kept.
     expect(replace.mock.calls[0].slice(1)).toEqual(["", "/?utm_source=mysticaldigits"]);
 
-    fireEvent.change(screen.getByPlaceholderText(/Alexander James Smith/i), { target: { value: "Grace Elizabeth Moore" } });
-    fireEvent.click(screen.getByText(/Continue/i));
+    expect(screen.getByLabelText("Month")).toHaveValue("3");
+    expect(screen.getByLabelText("Day")).toHaveValue("21");
+    expect(screen.getByLabelText("Year")).toHaveValue("1985");
 
-    expect(await screen.findByDisplayValue("1985-03-21")).toBeInTheDocument();
-    expect(screen.getByText(/We filled in the date from the Life Path calculator/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/Alexander James Smith/i), { target: { value: "Grace Elizabeth Moore" } });
+    fireEvent.click(screen.getByText(/Show my numbers/i));
+    expect(await screen.findByRole("heading", { name: "Grace Elizabeth Moore" })).toBeInTheDocument();
     replace.mockRestore();
   });
 
@@ -118,7 +120,8 @@ describe("email consent", () => {
 
   it("states the purpose, links the privacy notice, and records what was agreed", async () => {
     mockFetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) });
-    render(<EmailGate userName="Grace Moore" birthDate={new Date(1985, 2, 21)} onComplete={vi.fn()} />);
+    const done = vi.fn();
+    render(<EmailGate userName="Grace Moore" birthDate={new Date(1985, 2, 21)} onComplete={done} />);
 
     expect(screen.getByText(/short series of numerology emails/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /privacy notice/i })).toHaveAttribute("href", "/privacy");
@@ -127,7 +130,8 @@ describe("email consent", () => {
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(screen.getByText(/Unlock My Free Blueprint/i));
 
-    await screen.findByText(/Your blueprint is unlocked/i);
+    // The reading opens at once; the email is still on its way.
+    expect(done).toHaveBeenCalledWith("grace@example.com", expect.any(Promise));
     const body = JSON.parse(String(mockFetch.mock.calls[0][1].body));
     expect(body.consent.marketing).toBe(true);
     expect(body.consent.text).toMatch(/unsubscribe at any time/i);

@@ -1217,8 +1217,7 @@ const PERSONAL_YEAR_DEEP: Record<number, { title: string; purpose: string; warni
 
 export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, name: string) {
   const py = PERSONAL_YEAR_DEEP[profile.personalYear] ?? PERSONAL_YEAR_DEEP[1];
-  const now = new Date();
-  const year = now.getFullYear();
+  const year = profile.year;
 
   sectionPage(
     kit,
@@ -1268,11 +1267,11 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
     kit.font(kit.FONT.display, "bold", 11, active ? kit.C.INK : kit.C.INK_FAINT, 0);
     kit.textAt(String(w), x + colW / 2, wTop + 9, "center");
     kit.font(kit.FONT.ui, "bold", 4.6, active ? kit.C.INK : kit.C.INK_FAINT, 0.4);
-    kit.textAt(active ? "NOW" : "", x + colW / 2, wTop + 14.4, "center");
+    kit.textAt(active ? String(year) : "", x + colW / 2, wTop + 14.4, "center");
   });
   kit.y = wTop + 22 + 6;
   kit.para(
-    `You are in position ${norm} of 9. ${norm < 5 ? "You are still in the building half of the wave, which means effort compounds rather than pays out." : "You are in the harvesting half of the wave, which means the results arriving now were earned two to four years ago."}`,
+    `${year} is position ${norm} of 9. ${norm < 5 ? "You are still in the building half of the wave, which means effort compounds rather than pays out." : "You are in the harvesting half of the wave, which means the results arriving now were earned two to four years ago."}`,
     9.8,
     kit.C.INK_FAINT,
     "italic",
@@ -1281,10 +1280,9 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
 
   // ---- four months per page, with real detail -----------------------------
   for (let q = 0; q < 3; q++) {
-    const slice = profile.personalMonths.slice(q * 4, q * 4 + 4);
+    const slice = profile.forecast.slice(q * 4, q * 4 + 4);
     if (slice.length === 0) break;
     kit.newPage("cream", "Premium · Annual Forecast");
-    const startM = (now.getMonth() + q * 4) % 12;
     kit.fullPageTitle(
       `Months ${q * 4 + 1}–${q * 4 + slice.length} Ahead`,
       "The Month-By-Month Deep Dive",
@@ -1292,10 +1290,9 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
     );
     kit.y += 3;
 
-    slice.forEach((m, idx) => {
+    slice.forEach(({ number: m, month, year: monthYear }) => {
       const focus = kit.monthlyFocus[m];
-      const monthIdx = (startM + idx) % 12;
-      const label = MONTH_NAMES[monthIdx];
+      const label = `${MONTH_NAMES[month - 1]} ${monthYear}`;
       kit.ensure(52);
       const top2 = kit.y;
       kit.font(kit.FONT.body, "normal", 9.4, kit.C.INK_SOFT, 0);
@@ -1571,9 +1568,10 @@ export function premiumJournals(kit: PdfKit, profile: NumerologyProfile, name: s
     kit.ensure(14);
     let x = kit.M;
     kit.font(kit.FONT.body, "normal", 9, kit.C.INK_SOFT, 0);
-    kit.doc.text(MONTH_NAMES[i], x + 1, kit.y);
+    const row = profile.forecast[i];
+    kit.doc.text(row ? `${MONTH_NAMES[row.month - 1].slice(0, 3)} ${row.year}` : "", x + 1, kit.y);
     x += widths[0];
-    const pm = profile.personalMonths[i] ?? "";
+    const pm = row?.number ?? "";
     kit.font(kit.FONT.display, "bold", 9.6, kit.C.GOLD_DEEP, 0);
     kit.doc.text(String(pm), x + 2, kit.y);
     x += widths[1];

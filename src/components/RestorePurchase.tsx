@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Loader2, ArrowRight, MailQuestion, CheckCircle, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,32 +72,30 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
 
   if (sentTo) {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
+      <div
         role="status"
         className="max-w-md mx-auto mt-8 text-left rounded-2xl border border-border/50 bg-card/60 p-5"
       >
         <div className="flex items-start gap-3">
           <MailCheck className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-          <p className="font-body text-sm text-muted-foreground">
+          <p className="font-body text-base text-foreground/85">
             If <span className="text-foreground">{sentTo}</span> has a Premium Edition purchase, we've emailed it a
             one-time link that unlocks it in this browser. It can take a few minutes; check your spam folder too.
           </p>
         </div>
-      </motion.div>
+      </div>
     );
   }
 
   if (restored) {
     return (
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-8">
+      <div className="mt-8">
         <div className="flex items-center justify-center gap-2 mb-4 text-primary">
           <CheckCircle className="w-4 h-4" />
-          <span className="font-ui text-[10px] tracking-[0.22em] uppercase">Purchase restored</span>
+          <span className="font-ui text-xs tracking-[0.12em] uppercase">Purchase restored</span>
         </div>
         <PremiumDelivery autoDownload={false} />
-      </motion.div>
+      </div>
     );
   }
 
@@ -108,7 +105,7 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="font-ui text-[11px] text-muted-foreground hover:text-foreground tracking-wider underline underline-offset-4 decoration-muted-foreground/30 transition-colors"
+          className="font-ui text-xs text-muted-foreground hover:text-foreground tracking-wider underline underline-offset-4 decoration-muted-foreground/30 transition-colors"
         >
           Already purchased? Restore it
         </button>
@@ -117,14 +114,12 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
+    <div
       className="max-w-md mx-auto mt-8 text-left rounded-2xl border border-border/50 bg-card/60 p-5"
     >
       <div className="flex items-start gap-3 mb-4">
         <MailQuestion className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-        <p className="font-body text-sm text-muted-foreground">
+        <p className="font-body text-base text-foreground/85">
           Enter the email address you paid with. We'll email you a one-time link that unlocks your Premium Edition
           in this browser.
         </p>
@@ -172,7 +167,7 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
           Cancel
         </Button>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

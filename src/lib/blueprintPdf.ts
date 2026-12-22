@@ -1116,17 +1116,17 @@ export function generateBlueprintPdf(
     fullPageTitle("Forecast", "Your Twelve-Month Forecast", "Your Personal Year sets the theme. Your Personal Month sets the tempo within it.");
     y += 4;
     para(
-      `You are in a Personal Year ${profile.personalYear}. Each month below combines that year with the calendar month to give you a tempo for the next twelve months. Use it to decide what to start, what to protect, and what to release.`,
+      `${profile.year} is a Personal Year ${profile.personalYear} for you. Each month below combines the Personal Year it falls in with the calendar month, to give you a tempo for the next twelve months. Use it to decide what to start, what to protect, and what to release.`,
       10.2,
     );
     y += 5;
 
-    const months = profile.personalMonths || [];
+    const months = profile.forecast || [];
     const colW = (CW - 4) / 2;
     let col = 0;
     let rowTop = y;
     const rowH = 19;
-    months.slice(0, 12).forEach((m, i) => {
+    months.slice(0, 12).forEach(({ number: m, month, year }, i) => {
       if (i === 6) {
         y = rowTop;
         col = 1;
@@ -1136,7 +1136,7 @@ export function generateBlueprintPdf(
       box(x, y, colW, rowH, CREAM_2, RULE_SOFT, 1.3);
       medal(m, x + 9.5, y + rowH / 2, 6);
       font(FONT.ui, "bold", 5.6, GOLD_DEEP, 0.9);
-      doc.text(MONTH_NAMES[i].toUpperCase(), x + 18, y + 7);
+      doc.text(`${MONTH_NAMES[month - 1]} ${year}`.toUpperCase(), x + 18, y + 7);
       font(FONT.body, "normal", 9.6, INK_SOFT, 0);
       const theme = monthlyFocus[m]?.theme || "";
       doc.text(doc.splitTextToSize(theme, colW - 22)[0] || "", x + 18, y + 14);

@@ -33,7 +33,8 @@ const richProfile: NumerologyProfile = {
     { number: 22, ageStart: 46, ageEnd: null },
   ],
   challenges: [0, 3, 5, 2],
-  personalMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 4],
+  year: 2026,
+  forecast: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 22, 4].map((number, i) => ({ year: 2026, month: i + 1, number })),
 };
 
 const sparseProfile: NumerologyProfile = {
@@ -47,7 +48,8 @@ const sparseProfile: NumerologyProfile = {
   karmicDebt: [],
   pinnacles: [],
   challenges: [],
-  personalMonths: [],
+  year: 2026,
+  forecast: [],
 };
 
 /** pull the raw bytes out of a jsPDF document */
