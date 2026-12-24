@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle, Sparkles, ShieldCheck, Loader2, ArrowRight, MailQuestion } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PremiumDelivery from "@/components/PremiumDelivery";
-import { resolveEntitlement, loadBuyerEmail, type Entitlement } from "@/lib/entitlement";
+import { resolveEntitlement, loadBuyerEmail, pendingSession, type Entitlement } from "@/lib/entitlement";
 import { PREMIUM_PAGE_COUNT } from "@/lib/editions";
 import { useNoindex } from "@/hooks/useNoindex";
 import OrderReceipt from "@/components/OrderReceipt";
@@ -25,7 +25,10 @@ const PaymentSuccess = () => {
   useNoindex();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const sessionId = params.get("session_id")?.trim() || undefined;
+  // Without an id in the address, carry on with a checkout this browser is
+  // still waiting for (the buyer closed the tab and came back).
+  const [remembered] = useState(pendingSession);
+  const sessionId = params.get("session_id")?.trim() || remembered || undefined;
 
   const [entitlement, setEntitlement] = useState<Entitlement | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -60,6 +63,25 @@ const PaymentSuccess = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, attempt]);
 
+  // Still waiting: keep asking quietly while the page is open, every 15 seconds
+  // for five minutes, so a late confirmation unlocks it without a click.
+  const waiting = entitlement?.pending === true;
+  useEffect(() => {
+    if (!waiting || !sessionId) return;
+    let active = true;
+    let asked = 0;
+    const timer = setInterval(() => {
+      if (++asked >= 20) clearInterval(timer);
+      resolveEntitlement({ sessionId, quick: true })
+        .then((r) => { if (active && r.entitled) setEntitlement(r); })
+        .catch(() => { /* the button is still there */ });
+    }, 15_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [waiting, sessionId]);
+
   if (!entitlement) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">
@@ -91,10 +113,12 @@ const PaymentSuccess = () => {
 
         {entitlement.entitled ? (
           <>
-            <h1 className="font-display text-3xl text-gradient-gold mb-3">Payment received</h1>
+            <h1 className="font-display text-3xl text-gradient-gold mb-3">
+              {verified ? "Payment received" : "Your Premium Edition"}
+            </h1>
             <div className="flex items-center justify-center gap-2 mb-4">
               <Sparkles className="w-4 h-4 text-primary" />
-              <p className="font-body text-foreground/85">Thank you — your Premium Edition is unlocked</p>
+              <p className="font-body text-foreground/85">{verified ? "Thank you. Your Premium Edition is unlocked" : "It is already unlocked in this browser"}</p>
               <Sparkles className="w-4 h-4 text-primary" />
             </div>
 
@@ -106,7 +130,7 @@ const PaymentSuccess = () => {
               </p>
             ) : (
               <p className="font-ui text-xs text-muted-foreground mb-6">
-                Your payment is confirmed
+                Unlocked earlier in this browser
                 {entitlement.email ? <span className="text-muted-foreground"> · {entitlement.email}</span> : null}
               </p>
             )}
@@ -127,8 +151,8 @@ const PaymentSuccess = () => {
               {entitlement.inconclusive
                 ? "We couldn't reach our server just now. Your payment is safe — check again in a moment."
                 : "Stripe hasn't sent us the confirmation yet. This usually takes a few seconds."}{" "}
-              Your receipt from Stripe is your proof of purchase, and you can also restore it by email from your
-              reading page.
+              Please don't pay again. This page keeps checking by itself, and this browser remembers your order, so you
+              can also come back later.
             </p>
             <Button
               onClick={() => setAttempt((n) => n + 1)}
@@ -137,6 +161,11 @@ const PaymentSuccess = () => {
               <Loader2 className="w-4 h-4 mr-2" />
               Check again
             </Button>
+            <p className="mt-4 font-ui text-sm text-muted-foreground max-w-md mx-auto">
+              Still locked after a few minutes?{" "}
+              <a href="https://mysticaldigits.com/contact-us/" className="underline underline-offset-2">Contact us</a>{" "}
+              with the email address on your Stripe receipt and we'll sort it out.
+            </p>
           </>
         ) : (
           <>

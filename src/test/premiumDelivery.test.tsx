@@ -134,20 +134,32 @@ describe("paid delivery", () => {
     fireEvent.change(await screen.findByPlaceholderText(/birth certificate/i), {
       target: { value: "Amara Nightingale" },
     });
-    const dateInput = container.querySelector('input[type="date"]');
-    expect(dateInput).not.toBeNull();
-    fireEvent.change(dateInput as Element, { target: { value: "1990-05-15" } });
+    fireEvent.change(container.querySelector("#delivery-month") as Element, { target: { value: "5" } });
+    fireEvent.change(container.querySelector("#delivery-day") as Element, { target: { value: "15" } });
+    fireEvent.change(container.querySelector("#delivery-year") as Element, { target: { value: "1990" } });
     fireEvent.click(screen.getByText(/Generate My Premium Edition/i));
 
     expect(await screen.findByText(/Premium Edition · Unlocked/i)).toBeInTheDocument();
     await vi.waitFor(() => expect(mockSave).toHaveBeenCalled(), { timeout: 5000 });
   });
 
+  it("does not build a paid PDF from a name it cannot read", async () => {
+    sessionConfirmed();
+    const { container } = renderAt(<PaymentSuccess />, PAID);
+    fireEvent.change(await screen.findByPlaceholderText(/birth certificate/i), { target: { value: "Μαρία Παπαδοπούλου" } });
+    fireEvent.change(container.querySelector("#delivery-month") as Element, { target: { value: "5" } });
+    fireEvent.change(container.querySelector("#delivery-day") as Element, { target: { value: "15" } });
+    fireEvent.change(container.querySelector("#delivery-year") as Element, { target: { value: "1990" } });
+    fireEvent.click(screen.getByText(/Generate My Premium Edition/i));
+    expect(await screen.findByText(/Latin letters/i)).toBeInTheDocument();
+    expect(mockSave).not.toHaveBeenCalled();
+  });
+
   it("rejects an incomplete manual entry with a clear message", async () => {
     sessionConfirmed();
     renderAt(<PaymentSuccess />, PAID);
     fireEvent.click(await screen.findByText(/Generate My Premium Edition/i, {}, { timeout: 8000 }));
-    expect(await screen.findByText(/enter the full name/i)).toBeInTheDocument();
+    expect(await screen.findByText(/enter your full birth name/i)).toBeInTheDocument();
     expect(mockSave).not.toHaveBeenCalled();
   });
 

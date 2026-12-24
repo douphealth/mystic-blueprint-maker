@@ -7,7 +7,7 @@ import LegalPage from "./LegalPage";
  * whenever the data flow changes.
  */
 const Privacy = () => (
-  <LegalPage title="Blueprint privacy notice" updated="25 November 2026">
+  <LegalPage title="Blueprint privacy notice" updated="24 December 2026">
     <p>
       This notice explains what the Mystical Digits Blueprint (blueprint.mysticaldigits.com) does with your
       information. It adds detail to the site-wide{" "}
@@ -42,8 +42,9 @@ const Privacy = () => (
     <h2>Stored in your browser</h2>
     <p>
       The app keeps your name, birth date, email address and whether you've unlocked the Premium Edition in your
-      browser's local storage, so you don't have to type them again. Clearing your browser data removes them. The
-      Blueprint app doesn't set advertising cookies.
+      browser's local storage, so you don't have to type them again. While a payment is being confirmed it also keeps
+      the Stripe checkout reference. Clearing your browser data removes them. The Blueprint app doesn't set advertising
+      cookies.
     </p>
 
     <h2>Analytics (only if you allow it)</h2>

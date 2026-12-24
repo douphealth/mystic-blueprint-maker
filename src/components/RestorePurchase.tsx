@@ -81,6 +81,9 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
           <p className="font-body text-base text-foreground/85">
             If <span className="text-foreground">{sentTo}</span> has a Premium Edition purchase, we've emailed it a
             one-time link that unlocks it in this browser. It can take a few minutes; check your spam folder too.
+            Paid but nothing arrived?{" "}
+            <a href="https://mysticaldigits.com/contact-us/" className="underline underline-offset-2">Contact us</a>{" "}
+            with the email address on your Stripe receipt.
           </p>
         </div>
       </div>
@@ -105,7 +108,7 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="font-ui text-xs text-muted-foreground hover:text-foreground tracking-wider underline underline-offset-4 decoration-muted-foreground/30 transition-colors"
+          className="min-h-[32px] font-ui text-sm text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-muted-foreground/60 transition-colors"
         >
           Already purchased? Restore it
         </button>

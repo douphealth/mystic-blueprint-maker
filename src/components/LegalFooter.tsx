@@ -11,28 +11,28 @@ const LegalFooter = ({ className = "" }: { className?: string }) => (
       predict events and aren't medical, legal, financial or relationship advice.
     </p>
     <nav aria-label="Legal and site links" className="flex flex-wrap justify-center gap-x-4 gap-y-2 mb-3">
-      <a href="/terms" target="_blank" rel="noopener" className="underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground">
+      <a href="/terms" target="_blank" rel="noopener" className="inline-block py-1 underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground">
         Terms &amp; refunds
       </a>
-      <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground">
+      <a href="/privacy" target="_blank" rel="noopener" className="inline-block py-1 underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground">
         Privacy
       </a>
       <a
         href="https://mysticaldigits.com/life-path-number-calculator/"
-        className="underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground"
+        className="inline-block py-1 underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground"
       >
         Life Path calculator
       </a>
       <a
         href="https://mysticaldigits.com/contact-us/"
-        className="underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground"
+        className="inline-block py-1 underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground"
       >
         Contact
       </a>
       <button
         type="button"
         onClick={resetConsent}
-        className="underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground"
+        className="inline-block py-1 underline underline-offset-4 decoration-muted-foreground/40 hover:text-foreground"
       >
         Cookie settings
       </button>

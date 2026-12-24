@@ -7,11 +7,12 @@ import FreePdfButton from "@/components/FreePdfButton";
 import LegalFooter from "@/components/LegalFooter";
 import MonthlyForecast from "@/components/MonthlyForecast";
 import NumerologySection from "@/components/NumerologySection";
+import PremiumDelivery from "@/components/PremiumDelivery";
 import PremiumPaywall from "@/components/PremiumPaywall";
 import PremiumPdfButton from "@/components/PremiumPdfButton";
 import { getInterpretationSafe, birthdayInterpretations } from "@/lib/interpretations";
 import type { LifePathLeadResult } from "@/lib/lifePathLead";
-import { calculateFullProfile, getCategoryColor, getNumberCategory } from "@/lib/numerology";
+import { calculateFullProfile, getCategoryColor, getNumberCategory, nameUnreadable } from "@/lib/numerology";
 
 interface ReadingProps {
   name: string;
@@ -125,7 +126,10 @@ const Reading = ({
             </div>
             {/* Returning buyers get the download itself, not the paywall again. */}
             <div className="mt-12">
-              {premiumUnlocked ? (
+              {premiumUnlocked && (nameUnreadable(name) || dob.getTime() > Date.now()) ? (
+                // This name or date would fill the paid PDF with zeros: ask for it again first.
+                <PremiumDelivery autoDownload />
+              ) : premiumUnlocked ? (
                 <PremiumPdfButton profile={profile} name={name} />
               ) : (
                 <PremiumPaywall email={email} onUnlocked={onPremiumUnlocked} />

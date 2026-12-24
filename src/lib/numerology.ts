@@ -71,6 +71,16 @@ export function nameProblem(name: string): string | null {
   return null;
 }
 
+/**
+ * True when a saved or linked name would give zeros or half a name's numbers:
+ * it has letters outside A-Z (Greek, Cyrillic...) or no letters at all. Looser
+ * than nameProblem() on purpose, so readings saved long ago keep opening.
+ */
+export function nameUnreadable(name: string): boolean {
+  const letters = nameLetters(name);
+  return !letters.some((c) => LETTER_VALUES[c]) || letters.some((c) => /[\p{Lu}\p{Ll}\p{Lo}]/u.test(c) && !LETTER_VALUES[c]);
+}
+
 // Sum of all letters in name
 function nameSum(name: string): number {
   return nameLetters(name)
