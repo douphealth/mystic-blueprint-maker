@@ -834,15 +834,19 @@ export function generateBlueprintPdf(
         ? undefined
         : getInterpretation(n.type, n.value as number);
       const title = n.type === "birthday"
-        ? (birthdayInterpretations[n.value as number] || "").split(".")[0]
+        ? (birthdayInterpretations[profile.birthDay] || "").split(".")[0]
         : (interp?.title || "");
       const rowTop = y;
       box(M, rowTop, CW, 26, CREAM_2, RULE_SOFT, 1.4);
       medal(n.value as number, M + 11, rowTop + 13, 7.2);
       font(FONT.ui, "bold", 6.0, GOLD_DEEP, 1.0);
       doc.text(n.label.toUpperCase(), M + 22, rowTop + 7.4);
-      font(FONT.display, "bold", 11.6, INK, 0.3);
-      doc.text(doc.splitTextToSize(title, CW - 30)[0] || "", M + 22, rowTop + 13.4);
+      // One line only: a longer birthday sentence gets smaller instead of losing its end.
+      let size = 11.6;
+      font(FONT.display, "bold", size, INK, 0.3);
+      // getTextWidth() leaves out the 0.3 mm between letters
+      while (size > 7 && doc.getTextWidth(title) + 0.3 * title.length > CW - 26) font(FONT.display, "bold", (size -= 0.3), INK, 0.3);
+      doc.text(title, M + 22, rowTop + 13.4);
       font(FONT.body, "normal", 9.2, INK_SOFT, 0);
       doc.text(
         doc.splitTextToSize(n.governs, CW - 30) as string[],
@@ -865,7 +869,7 @@ export function generateBlueprintPdf(
       const keywords = interp?.keywords || [];
       const shortDesc = interp?.shortDesc || "";
       const fullText = isBirthday
-        ? birthdayInterpretations[n.value as number] || ""
+        ? birthdayInterpretations[profile.birthDay] || ""
         : interp?.fullText || "";
 
       newPage("cream", `${n.label} ${n.value}`);
