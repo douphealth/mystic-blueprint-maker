@@ -241,7 +241,10 @@ export interface NumerologyProfile {
   expression: number;
   soulUrge: number;
   personality: number;
+  /** Birthday Number: the day of birth reduced (15 -> 6). */
   birthday: number;
+  /** The day of the month itself, 1-31. The "Born on the ..." texts are written per day. */
+  birthDay: number;
   /** Personal Year number for `year`. */
   personalYear: number;
   year: number;
@@ -266,6 +269,7 @@ export function calculateFullProfile(fullName: string, dob: Date): NumerologyPro
     soulUrge,
     personality,
     birthday: calculateBirthday(dob),
+    birthDay: dob.getDate(),
     personalYear: calculatePersonalYear(dob, year),
     year,
     hiddenPassion: calculateHiddenPassion(fullName),

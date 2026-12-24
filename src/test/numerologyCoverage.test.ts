@@ -37,7 +37,7 @@ describe("profile -> interpretation coverage", () => {
         ["soulUrge", p.soulUrge, getInterpretation("soulUrge", p.soulUrge)],
         ["personality", p.personality, getInterpretation("personality", p.personality)],
         ["personalYear", p.personalYear, getInterpretation("personalYear", p.personalYear)],
-        ["birthday", p.birthday, birthdayInterpretations[p.birthday]],
+        ["birthday", p.birthday, birthdayInterpretations[p.birthDay]],
       ];
 
       const missing = lookups

@@ -40,7 +40,7 @@ const Reading = ({
     headingRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const birthday = birthdayInterpretations[profile.birthday] || birthdayInterpretations[1];
+  const birthday = birthdayInterpretations[profile.birthDay];
   const numbers = [
     { id: "life-path", label: "Life Path", number: profile.lifePath, text: getInterpretationSafe("lifePath", profile.lifePath) },
     { id: "destiny", label: "Destiny", number: profile.expression, text: getInterpretationSafe("expression", profile.expression) },

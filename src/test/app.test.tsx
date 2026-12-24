@@ -95,6 +95,7 @@ const mockProfile: NumerologyProfile = {
   soulUrge: 8,
   personality: 4,
   birthday: 5,
+  birthDay: 5,
   personalYear: 7,
   hiddenPassion: [3],
   karmicDebt: [],

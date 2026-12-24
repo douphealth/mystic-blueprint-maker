@@ -177,6 +177,7 @@ export const personalYearInterpretations: Record<number, NumberInterpretation> =
   33: { title: "Year of Service", keywords: ["Healing", "Teaching", "Unconditional Love"], shortDesc: "The rarest year vibration — a calling to serve, heal, and teach through unconditional love.", fullText: `This extraordinarily rare vibration calls you into your highest potential as a healer and teacher. Your capacity for compassion is amplified to its maximum, and the universe presents opportunities to serve in ways that create profound transformation.\n\nThe key is maintaining your own wellbeing while serving others. This year tests your ability to love unconditionally while keeping boundaries that prevent burnout. Master this balance, and your impact will be remarkable.` },
 };
 
+// Keyed by the day of the month (1-31), not by the reduced Birthday Number.
 export const birthdayInterpretations: Record<number, string> = {
   1: "Born on the 1st: You carry the gift of original leadership. Your special talent is the ability to initiate — to see what needs to exist and bring it into being through sheer will and creativity.",
   2: "Born on the 2nd: You carry the gift of intuitive diplomacy. Your special talent is reading the unspoken — sensing what others need before they know it themselves.",
