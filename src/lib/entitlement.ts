@@ -39,6 +39,7 @@ import { formatIsoDateLocal, parseIsoDateLocal } from "./localDate";
 const PROFILE_KEY = "md:blueprint-profile";
 const PREMIUM_KEY = "md:premium-unlocked";
 const EMAIL_KEY = "md:buyer-email";
+const PENDING_KEY = "md:pending-session";
 
 export interface StoredProfile {
   name: string;
@@ -117,6 +118,35 @@ export function loadProfileAsDate(): { name: string; dob: Date } | null {
 /** Called only from the Stripe success page. */
 export function markPremiumUnlocked(): void {
   safeSet(PREMIUM_KEY, new Date().toISOString());
+  safeRemove(PENDING_KEY);
+}
+
+// ---------------------------------------------------------------------------
+// A checkout that is not confirmed yet.
+//
+// Stripe repeats an undelivered webhook for up to three days, but the session
+// id was only ever in the address bar, so a buyer who closed the tab could not
+// benefit from a late one. Remember the id and ask again on the next visit. It
+// is never proof of payment: only the server's answer unlocks anything.
+// ---------------------------------------------------------------------------
+
+const PENDING_DAYS = 30;
+
+function savePendingSession(id: string): void {
+  if (!/^cs_[A-Za-z0-9_]{8,200}$/.test(id) || pendingSession() === id) return;
+  safeSet(PENDING_KEY, JSON.stringify({ id, at: Date.now() }));
+}
+
+/** The checkout this browser is still waiting for, if any. */
+export function pendingSession(): string | null {
+  if (isPremiumUnlocked()) return null;
+  try {
+    const { id, at } = JSON.parse(safeGet(PENDING_KEY) ?? "{}") as { id?: string; at?: number };
+    if (id && at && Date.now() - at < PENDING_DAYS * 86_400_000) return id;
+  } catch {
+    /* unreadable, treat as none */
+  }
+  return null;
 }
 
 export function premiumUnlockedAt(): string | null {
@@ -185,7 +215,7 @@ export interface Receipt {
  * declining outright.
  */
 export async function resolveEntitlement(
-  opts: { sessionId?: string; email?: string; restoreToken?: string } = {},
+  opts: { sessionId?: string; email?: string; restoreToken?: string; /** Ask once instead of polling. */ quick?: boolean } = {},
 ): Promise<Entitlement> {
   const restoreToken = opts.restoreToken?.trim();
   if (restoreToken) {
@@ -212,7 +242,9 @@ export async function resolveEntitlement(
   const { verifySession, verifyEmail } = await import("@/lib/premiumApi");
 
   if (sessionId) {
-    const result = await verifySession(sessionId);
+    // Before asking, so that closing the tab while we wait does not lose it.
+    if (!locallyUnlocked) savePendingSession(sessionId);
+    const result = await verifySession(sessionId, opts.quick ? 1 : undefined);
     if (result.entitled) {
       markPremiumUnlocked();
       if (result.email) saveBuyerEmail(result.email);

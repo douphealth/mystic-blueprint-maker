@@ -2,8 +2,10 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import GuidedIntake from "@/components/GuidedIntake";
 import LandingDetails from "@/components/LandingDetails";
 import LegalFooter from "@/components/LegalFooter";
+import PendingPurchaseNotice from "@/components/PendingPurchaseNotice";
 import {
-  forgetReading, isPremiumUnlocked, loadBuyerEmail, loadProfileAsDate, resolveEntitlement, saveBuyerEmail, saveProfile,
+  forgetReading, isPremiumUnlocked, loadBuyerEmail, loadProfileAsDate, pendingSession, resolveEntitlement, saveBuyerEmail,
+  saveProfile,
 } from "@/lib/entitlement";
 import { cleanHandoffDob, clearHandoffFromUrl, readHandoff } from "@/lib/handoff";
 import type { LifePathLeadResult } from "@/lib/lifePathLead";
@@ -35,6 +37,22 @@ const Index = () => {
   const [intakeDob, setIntakeDob] = useState("");
   const [intakeNotice, setIntakeNotice] = useState("");
   const [restoreNotice, setRestoreNotice] = useState("");
+
+  const [waiting, setWaiting] = useState(() => pendingSession() !== null);
+
+  // A payment that was not confirmed last time: ask once more on every visit.
+  useEffect(() => {
+    const sessionId = pendingSession();
+    if (!sessionId) return;
+    resolveEntitlement({ sessionId, quick: true }).then((r) => {
+      if (!r.entitled) return;
+      setWaiting(false);
+      setPremiumUnlocked(true);
+      setUnlocked(true);
+      if (r.email) setEmail(r.email);
+      setRestoreNotice("Your payment is confirmed and your Premium Edition is unlocked. Open your reading to download it.");
+    }).catch(() => { /* asked again next time */ });
+  }, []);
 
   const open = (next: Person) => {
     saveProfile(next.name, next.dob);
@@ -199,6 +217,8 @@ const Index = () => {
         <p className="mb-6 font-body text-lg leading-relaxed text-foreground/85 md:text-xl">
           Enter your birth name and date to see your six core numbers and what each one means.
         </p>
+
+        {waiting && !premiumUnlocked && <PendingPurchaseNotice />}
 
         {restoreNotice && (
           <p role="status" className="mb-5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 font-ui text-sm leading-relaxed text-foreground/90">

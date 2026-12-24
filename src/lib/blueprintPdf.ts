@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 import { type NumerologyProfile } from "@/lib/numerology";
-import { getInterpretation, birthdayInterpretations } from "@/lib/interpretations";
+import { getInterpretation, getInterpretationSafe, birthdayInterpretations } from "@/lib/interpretations";
 import { PDF_FONTS, FONT } from "@/lib/pdfFonts";
 import {
   type PdfKit,
@@ -506,7 +506,7 @@ export function generateBlueprintPdf(
     };
 
     const medal = (value: number | string, cx: number, cy: number, r: number, dark = false) => {
-      const label = String(value);
+      const label = value === 0 ? "-" : String(value);
       doc.setFillColor(...(dark ? ([18, 20, 31] as RGB) : ([255, 253, 247] as RGB)));
       doc.setDrawColor(...(dark ? GOLD_DEEP : GOLD));
       doc.setLineWidth(0.5);
@@ -658,8 +658,11 @@ export function generateBlueprintPdf(
       rule(22, GOLD, 0, 0.5);
       y += 2.4;
       if (lede) {
+        // the 11.6pt lede rises about 3mm above its baseline; without this the
+        // gold rule runs through its first words
+        y += 2.2;
         para(lede, 11.6, INK_SOFT, "italic", 0, 1.4);
-        y += 1.2;
+        y -= 1; // gives back the space added above, so no page overflows
       }
     };
 
@@ -832,7 +835,7 @@ export function generateBlueprintPdf(
       ensure(30);
       const interp = n.type === "birthday"
         ? undefined
-        : getInterpretation(n.type, n.value as number);
+        : getInterpretationSafe(n.type, n.value as number);
       const title = n.type === "birthday"
         ? (birthdayInterpretations[profile.birthDay] || "").split(".")[0]
         : (interp?.title || "");
@@ -862,15 +865,20 @@ export function generateBlueprintPdf(
     // =====================================================================
     numbers.forEach((n) => {
       const isBirthday = n.type === "birthday";
-      const interp = isBirthday ? undefined : getInterpretation(n.type, n.value as number);
+      // 0 means the name has no vowels ("Lynn Byrd") or no consonants. Say so, as
+      // the page on screen does, instead of printing a bare 0 on an empty page.
+      const missing = !isBirthday && !n.value;
+      const interp = isBirthday ? undefined : getInterpretationSafe(n.type, n.value as number);
       const title = isBirthday
         ? "The Gift You Were Born Holding"
         : interp?.title || n.label;
-      const keywords = interp?.keywords || [];
+      const keywords = missing ? [] : interp?.keywords || [];
       const shortDesc = interp?.shortDesc || "";
       const fullText = isBirthday
         ? birthdayInterpretations[profile.birthDay] || ""
-        : interp?.fullText || "";
+        : missing
+          ? "This is a limit of the method, not a flaw in your chart: it maps the letters A to Z onto the numbers 1 to 9, and Y is counted as a consonant here. Some traditions count Y as a vowel when it is the only vowel sound in a name.\n\nThe other numbers in this workbook are calculated normally."
+          : interp?.fullText || "";
 
       newPage("cream", `${n.label} ${n.value}`);
 
@@ -952,11 +960,11 @@ export function generateBlueprintPdf(
 
       // reflection prompts (every number page)
       ensure(30);
-      eyebrow("Reflect on", GOLD_DEEP);
+      if (!missing) eyebrow("Reflect on", GOLD_DEEP);
       y += 1.4;
       const prompts: string[] = n.type === "lifePath"
         ? numberDetails[n.value as number]?.prompts || []
-        : [
+        : missing ? [] : [
           `Where does ${n.label.toLowerCase()} ${n.value} show up most strongly in my life right now?`,
           `Where am I resisting the mature expression of this number?`,
           `What is one thing I will do differently this week because of this number?`,

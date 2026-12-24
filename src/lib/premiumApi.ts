@@ -130,12 +130,12 @@ async function ask(body: Record<string, string>, attempts: number): Promise<Veri
  * a session id only exists because Stripe created it, and the row only exists
  * because the webhook verified the payment.
  */
-export function verifySession(sessionId: string): Promise<VerifyResult> {
+export function verifySession(sessionId: string, attempts = VERIFY_ATTEMPTS): Promise<VerifyResult> {
   const trimmed = sessionId.trim();
   if (!trimmed) {
     return Promise.resolve({ entitled: false, inconclusive: true, reason: "no_session" });
   }
-  return ask({ session_id: trimmed }, VERIFY_ATTEMPTS);
+  return ask({ session_id: trimmed }, attempts);
 }
 
 /**

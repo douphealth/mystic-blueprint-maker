@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Lock, Heart, TrendingUp, Compass, Lightbulb, Download, Star, Loader2, Zap, Layers } from "lucide-react";
 import RestorePurchase from "@/components/RestorePurchase";
+import PendingPurchaseNotice from "@/components/PendingPurchaseNotice";
+import { pendingSession } from "@/lib/entitlement";
 import { startCheckout, RESTORE_SENT_NOTICE } from "@/lib/premiumApi";
 import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL, PREMIUM_PAGE_COUNT } from "@/lib/editions";
 import { useToast } from "@/hooks/use-toast";
@@ -98,6 +100,7 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
 
       {/* CTA */}
       <div className="text-center">
+        {pendingSession() && <PendingPurchaseNotice />}
         <div
         >
           <Button
