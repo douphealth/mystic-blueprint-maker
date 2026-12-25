@@ -84,7 +84,7 @@ describe("calculator → Blueprint handoff", () => {
 
     render(<Index />);
 
-    expect(await screen.findByText(/Unlock The Premium Edition/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Unlock The Complete Mystical Blueprint/i)).toBeInTheDocument();
     expect(screen.queryByPlaceholderText(/your@email.com/i)).toBeNull();
     expect(replace.mock.calls[0].slice(1)).toEqual(["", "/"]);
     replace.mockRestore();

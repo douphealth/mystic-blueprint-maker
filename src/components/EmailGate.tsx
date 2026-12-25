@@ -9,7 +9,7 @@ import { FREE_PAGE_COUNT } from "@/lib/editions";
 
 /** Shown next to the checkbox and stored with the lead, so the consent record says what was agreed to. */
 export const CONSENT_TEXT =
-  "Email me my free Blueprint guide and a short series of numerology emails, including an offer for the paid Premium Edition. I can unsubscribe at any time.";
+  "Email me my free Blueprint guide and a short series of numerology emails, including an offer for the paid Complete Mystical Blueprint. I can unsubscribe at any time.";
 
 interface EmailGateProps {
   userName: string;

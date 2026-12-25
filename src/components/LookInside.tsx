@@ -4,7 +4,7 @@ import months from "@/assets/sample-months.webp";
 import { PREMIUM_PAGE_COUNT } from "@/lib/editions";
 
 /**
- * Three real pages of a Premium Edition, made by the same generator for an
+ * Three real pages of the paid PDF, made by the same generator for an
  * invented person (Jane Sample, born 21 June 1990). Make them again when the
  * layout of pages 21, 26 or 50 changes, so the sample stays what a buyer gets.
  */
@@ -25,7 +25,7 @@ const LookInside = ({ className = "" }: { className?: string }) => (
             height={1273}
             loading="lazy"
             decoding="async"
-            alt={`Page ${p.page} of the example Premium Edition: ${p.label.toLowerCase()}`}
+            alt={`Page ${p.page} of the example Complete Mystical Blueprint: ${p.label.toLowerCase()}`}
             className="h-auto w-full rounded-md border border-border/60 transition-colors group-hover:border-primary/60"
           />
           <span className="mt-1.5 block font-ui text-xs leading-snug text-foreground/80">{p.label}</span>
@@ -33,8 +33,8 @@ const LookInside = ({ className = "" }: { className?: string }) => (
       ))}
     </div>
     <figcaption className="mt-3 text-center font-ui text-xs leading-relaxed text-muted-foreground">
-      Real pages from a {PREMIUM_PAGE_COUNT}-page Premium Edition made for an example name and birth date. Tap a page to
-      read it.
+      Real pages from a {PREMIUM_PAGE_COUNT}-page Complete Mystical Blueprint made for an example name and birth date. Tap a
+      page to read it.
     </figcaption>
   </figure>
 );

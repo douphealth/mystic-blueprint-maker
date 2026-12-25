@@ -133,20 +133,32 @@ export function markPremiumUnlocked(): void {
 const PENDING_DAYS = 30;
 
 function savePendingSession(id: string): void {
-  if (!/^cs_[A-Za-z0-9_]{8,200}$/.test(id) || pendingSession() === id) return;
+  if (!/^cs_[A-Za-z0-9_]{8,200}$/.test(id) || pendingCheckout()?.id === id) return;
   safeSet(PENDING_KEY, JSON.stringify({ id, at: Date.now() }));
 }
 
-/** The checkout this browser is still waiting for, if any. */
-export function pendingSession(): string | null {
+/** The checkout this browser is still waiting for, if any, and when it came back from it. */
+export function pendingCheckout(): { id: string; since: Date } | null {
   if (isPremiumUnlocked()) return null;
   try {
     const { id, at } = JSON.parse(safeGet(PENDING_KEY) ?? "{}") as { id?: string; at?: number };
-    if (id && at && Date.now() - at < PENDING_DAYS * 86_400_000) return id;
+    if (id && at && Date.now() - at < PENDING_DAYS * 86_400_000) return { id, since: new Date(at) };
   } catch {
     /* unreadable, treat as none */
   }
   return null;
+}
+
+export const pendingSession = (): string | null => pendingCheckout()?.id ?? null;
+
+/**
+ * Keeps the order reference as soon as the app starts on /payment-success. The
+ * page itself loads after that, and when the connection breaks in between, the
+ * address bar would be the only place that has it.
+ */
+export function rememberCheckout(): void {
+  if (window.location.pathname !== "/payment-success" || isPremiumUnlocked()) return;
+  savePendingSession(new URLSearchParams(window.location.search).get("session_id")?.trim() ?? "");
 }
 
 export function premiumUnlockedAt(): string | null {
@@ -201,7 +213,7 @@ export interface Receipt {
 }
 
 /**
- * Decide whether this visitor may download the Premium Edition.
+ * Decide whether this visitor may download the paid PDF.
  *
  * Precedence: server confirmation > local flag.
  *

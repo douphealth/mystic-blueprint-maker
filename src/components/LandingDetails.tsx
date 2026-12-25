@@ -36,7 +36,7 @@ const LandingDetails = () => (
         </p>
       </div>
       <div className="rounded-xl border border-border/40 bg-card/40 p-4">
-        <h3 className="font-display text-base text-foreground mb-1">Premium Edition, $7.99 one-time</h3>
+        <h3 className="font-display text-base text-foreground mb-1">Complete Mystical Blueprint, $7.99 one-time</h3>
         <p className="text-base leading-relaxed">
           Optional. A {PREMIUM_PAGE_LABEL} PDF with pinnacles and challenges, compatibility, career and money
           themes, a month-by-month outlook and journaling pages. No subscription.
@@ -44,7 +44,7 @@ const LandingDetails = () => (
       </div>
     </div>
 
-    <h2 className="font-display text-xl text-foreground mb-4 text-center">Look inside the Premium Edition</h2>
+    <h2 className="font-display text-xl text-foreground mb-4 text-center">Look inside the Complete Mystical Blueprint</h2>
     <LookInside className="mb-8" />
 
     <p className="text-base leading-relaxed text-center">

@@ -45,7 +45,7 @@ const OrderReceipt = ({ receipt, email }: OrderReceiptProps) => {
       <h2 className="font-display text-sm text-foreground mb-3 tracking-wide">Order summary</h2>
       <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1.5">
         <dt>Item</dt>
-        <dd className="text-foreground">Mystical Digits Blueprint, {PREMIUM_EDITION.name}</dd>
+        <dd className="text-foreground">{PREMIUM_EDITION.name} (PDF)</dd>
         <dt>Paid</dt>
         <dd className="text-foreground">{amount}, one-time</dd>
         {date && (
@@ -62,7 +62,7 @@ const OrderReceipt = ({ receipt, email }: OrderReceiptProps) => {
         )}
       </dl>
       <p className="mt-3 leading-relaxed">
-        Stripe emails your payment receipt to this address. To open the Premium Edition on another device, open{" "}
+        Stripe emails your payment receipt to this address. To open the PDF on another device, open{" "}
         <a href="/restore" className="underline underline-offset-2 hover:text-foreground">blueprint.mysticaldigits.com/restore</a>{" "}
         there and we'll email you an unlock link.
       </p>

@@ -5,7 +5,7 @@ import PremiumPaywall from "../components/PremiumPaywall";
 import Index from "../pages/Index";
 
 afterEach(cleanup);
-const pages = () => screen.getAllByRole("link").filter((a) => within(a).queryByAltText(/^Page \d+ of the example Premium Edition/));
+const pages = () => screen.getAllByRole("link").filter((a) => within(a).queryByAltText(/^Page \d+ of the example Complete Mystical Blueprint/));
 
 it("shows real sample pages on the first page, before any email is asked for", () => {
   render(<MemoryRouter><Index /></MemoryRouter>);
@@ -18,5 +18,5 @@ it("shows real sample pages on the first page, before any email is asked for", (
 it("shows them again right before the buy button", () => {
   render(<PremiumPaywall />);
   const last = pages()[2];
-  expect(last.compareDocumentPosition(screen.getByRole("button", { name: /unlock the premium edition/i })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(last.compareDocumentPosition(screen.getByRole("button", { name: /unlock the complete mystical blueprint/i })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

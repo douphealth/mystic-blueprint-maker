@@ -86,17 +86,21 @@ describe("a payment message that is late", () => {
     expect(pendingSession()).toBeNull();
   });
 
-  it("stops asking after five minutes, and never unlocks without an answer", async () => {
+  it("asks less often after five minutes, stops after half an hour, says so, and never unlocks without an answer", async () => {
     at(<PaymentSuccess />, `/payment-success?session_id=${SID}`);
     await pass(13_000);
-    await pass(3_600_000);
+    await pass(301_000);
     expect(calls("/verify-entitlement").length).toBe(8 + 20);
+    expect(screen.getByText(/keeps checking by itself/i)).toBeInTheDocument();
+    await pass(3_600_000);
+    expect(calls("/verify-entitlement").length).toBe(8 + 20 + 25);
+    expect(screen.getByText(/has stopped checking by itself/i)).toBeInTheDocument();
     expect(isPremiumUnlocked()).toBe(false);
   });
 
   it("gives the buyer something a person can act on when the message never comes", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
-    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
     at(<PaymentSuccess />, `/payment-success?session_id=${SID}`);
     await pass(13_000);
     const mail = screen.getByRole("link", { name: /email us about this order/i }).getAttribute("href")!;
@@ -177,7 +181,7 @@ describe("failures of the server", () => {
 describe("double clicks", () => {
   it("opens one checkout", async () => {
     render(<PremiumPaywall email="amara@example.com" />);
-    const buy = screen.getByRole("button", { name: /Unlock The Premium Edition/i });
+    const buy = screen.getByRole("button", { name: /Unlock The Complete Mystical Blueprint/i });
     fireEvent.click(buy); fireEvent.click(buy); fireEvent.click(buy);
     await pass(100);
     expect(calls("/create-payment").length).toBe(1);
@@ -196,7 +200,7 @@ describe("double clicks", () => {
     fireEvent.change(screen.getByLabelText("Month"), { target: { value: "5" } });
     fireEvent.change(screen.getByLabelText("Day"), { target: { value: "15" } });
     fireEvent.change(screen.getByLabelText("Year"), { target: { value: "1990" } });
-    const make = screen.getByText(/Generate My Premium Edition/i);
+    const make = screen.getByText(/Make my Complete Mystical Blueprint/i);
     fireEvent.click(make); fireEvent.click(make);
     await pass(1_000);
     expect(mockSave).toHaveBeenCalledTimes(1);
@@ -212,10 +216,10 @@ describe("customers who already bought", () => {
       window.history.replaceState(null, "", "/#reading");
       at(<Index />, "/");
       await pass(500);
-      fireEvent.click(screen.getByRole("button", { name: /Download Premium Edition PDF/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Download the Complete Mystical Blueprint/i }));
       await pass(1_000);
       expect(mockSave).toHaveBeenCalledTimes(1);
-      expect(screen.queryByText(/Unlock The Premium Edition/i)).toBeNull();
+      expect(screen.queryByText(/Unlock The Complete Mystical Blueprint/i)).toBeNull();
       expect(mockFetch).not.toHaveBeenCalled();
     });
 
@@ -225,7 +229,7 @@ describe("customers who already bought", () => {
       server.mode = mode;
       at(<PaymentSuccess />, "/payment-success?session_id=cs_live_oldpurchase00001");
       await pass(14_000);
-      expect(screen.getByText("Your Premium Edition")).toBeInTheDocument();
+      expect(screen.getByText("Your Complete Mystical Blueprint")).toBeInTheDocument();
       await pass(1_000);
       expect(mockSave).toHaveBeenCalledTimes(1);
       expect(pendingSession()).toBeNull();
@@ -237,7 +241,7 @@ describe("customers who already bought", () => {
     window.history.replaceState(null, "", "/restore#token=tok.old@example.com");
     at(<Restore />, "/restore");
     await pass(500);
-    expect(screen.getByText(/Your Premium Edition is unlocked/i)).toBeInTheDocument();
+    expect(screen.getByText(/Your Complete Mystical Blueprint is unlocked/i)).toBeInTheDocument();
     expect(isPremiumUnlocked()).toBe(true);
   });
 
@@ -270,10 +274,10 @@ describe("names that cannot be read", () => {
     expect(screen.getByText(/Your purchase is safe/i)).toBeInTheDocument();
     expect(screen.getByLabelText("Day")).toHaveValue("15");
     fireEvent.change(screen.getByLabelText(/Full birth name/i), { target: { value: "Μαρία" } });
-    fireEvent.click(screen.getByText(/Generate My Premium Edition/i));
+    fireEvent.click(screen.getByText(/Make my Complete Mystical Blueprint/i));
     expect(screen.getByRole("alert")).toHaveTextContent(/Latin letters/i);
     fireEvent.change(screen.getByLabelText(/Full birth name/i), { target: { value: "Maria Papadopoulou" } });
-    fireEvent.click(screen.getByText(/Generate My Premium Edition/i));
+    fireEvent.click(screen.getByText(/Make my Complete Mystical Blueprint/i));
     await pass(1_000);
     expect(mockSave).toHaveBeenCalledTimes(1);
     const profile = mockSave.mock.calls[0][1] as Record<string, number>;
@@ -297,9 +301,9 @@ describe("names that cannot be read", () => {
     fireEvent.click(screen.getByText(/Welcome back/i));
     await pass(500);
     expect(screen.getByText(/Your purchase is safe/i)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Download Premium Edition PDF/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Download the Complete Mystical Blueprint/i })).toBeNull();
     fireEvent.change(screen.getByLabelText(/Full birth name/i), { target: { value: "Maria Pappa" } });
-    fireEvent.click(screen.getByText(/Generate My Premium Edition/i));
+    fireEvent.click(screen.getByText(/Make my Complete Mystical Blueprint/i));
     await pass(1_000);
     expect(mockSave).toHaveBeenCalledTimes(1);
     expect(mockSave.mock.calls[0][0]).toBe("Maria Pappa");

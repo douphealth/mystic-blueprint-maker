@@ -5,6 +5,13 @@ import { Input } from "@/components/ui/input";
 import PremiumDelivery from "@/components/PremiumDelivery";
 import { markPremiumUnlocked, saveBuyerEmail } from "@/lib/entitlement";
 import { requestRestoreLink } from "@/lib/premiumApi";
+import { isOnline } from "@/hooks/useOnline";
+
+/** "Our records" are out of reach: say whether it is this device or our server. */
+const unreachable = () =>
+  isOnline()
+    ? "We couldn't reach our records just now. Please try again in a moment."
+    : "You're offline. Connect to the internet and press the button again.";
 
 /**
  * "I already paid — where is my file?"
@@ -61,10 +68,10 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
           "We couldn't find a purchase for that address. Try the one from your Stripe receipt, or reply to that receipt and we'll fix it.",
         );
       } else {
-        setError("We couldn't reach our records just now. Please try again in a moment.");
+        setError(unreachable());
       }
     } catch {
-      setError("We couldn't reach our records just now. Please try again in a moment.");
+      setError(unreachable());
     } finally {
       setChecking(false);
     }
@@ -79,8 +86,9 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
         <div className="flex items-start gap-3">
           <MailCheck className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
           <p className="font-body text-base text-foreground/85">
-            If <span className="text-foreground">{sentTo}</span> has a Premium Edition purchase, we've emailed it a
-            one-time link that unlocks it in this browser. It can take a few minutes; check your spam folder too.
+            If <span className="text-foreground">{sentTo}</span> has a Complete Mystical Blueprint purchase, we've emailed it a
+            one-time link that unlocks it in this browser. It can take a few minutes; check your spam folder too. The
+            email may use the earlier name, Premium Edition. It is the same PDF.
             Paid but nothing arrived?{" "}
             <a href="https://mysticaldigits.com/contact-us/" className="underline underline-offset-2">Contact us</a>{" "}
             with the email address on your Stripe receipt.
@@ -123,8 +131,8 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
       <div className="flex items-start gap-3 mb-4">
         <MailQuestion className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
         <p className="font-body text-base text-foreground/85">
-          Enter the email address you paid with. We'll email you a one-time link that unlocks your Premium Edition
-          in this browser.
+          Enter the email address you paid with. We'll email you a one-time link that unlocks your
+          Complete Mystical Blueprint in this browser.
         </p>
       </div>
 
@@ -141,7 +149,7 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
         className="bg-card/60 border-border/60 text-foreground font-body mb-3 h-12"
       />
 
-      {error && <p className="text-destructive text-xs font-ui mb-3 leading-relaxed">{error}</p>}
+      {error && <p role="alert" className="text-red-400 text-sm font-ui mb-3 leading-relaxed">{error}</p>}
 
       <div className="flex gap-2">
         <Button

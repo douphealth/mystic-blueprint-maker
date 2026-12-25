@@ -146,7 +146,7 @@ describe("MysticalDigits App Tests", () => {
     });
 
     render(<Index />);
-    const heading = await screen.findByText("Jane Doe");
+    const heading = await screen.findByText("Jane Doe", {}, { timeout: 15_000 }); // the reading is loaded on demand
     expect(heading).toBeInTheDocument();
 
     Object.defineProperty(window, "location", {

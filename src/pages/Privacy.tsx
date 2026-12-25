@@ -7,7 +7,7 @@ import LegalPage from "./LegalPage";
  * whenever the data flow changes.
  */
 const Privacy = () => (
-  <LegalPage title="Blueprint privacy notice" updated="24 December 2026">
+  <LegalPage title="Blueprint privacy notice" updated="25 December 2026">
     <p>
       This notice explains what the Mystical Digits Blueprint (blueprint.mysticaldigits.com) does with your
       information. It adds detail to the site-wide{" "}
@@ -23,11 +23,11 @@ const Privacy = () => (
       <li>
         <strong>Your email address</strong>, with your name and birth date, when you choose to open the reading. We
         use them to send the free guide and a short series of numerology emails, which link back to your reading and
-        include an offer for the Premium Edition. The legal basis is your consent, which you give with the checkbox
+        include an offer for the Complete Mystical Blueprint. The legal basis is your consent, which you give with the checkbox
         and can withdraw at any time with the unsubscribe link or by contacting us.
       </li>
       <li>
-        <strong>If you buy the Premium Edition:</strong> Stripe processes the payment. We receive and keep your email
+        <strong>If you buy the Complete Mystical Blueprint:</strong> Stripe processes the payment. We receive and keep your email
         address, the Stripe checkout reference, the amount and the date, so we can confirm your purchase, let you
         restore it on another device, handle refunds and keep accounting records. We never receive your card
         details.
@@ -41,7 +41,7 @@ const Privacy = () => (
 
     <h2>Stored in your browser</h2>
     <p>
-      The app keeps your name, birth date, email address and whether you've unlocked the Premium Edition in your
+      The app keeps your name, birth date, email address and whether you've unlocked the Complete Mystical Blueprint in your
       browser's local storage, so you don't have to type them again. While a payment is being confirmed it also keeps
       the Stripe checkout reference. Clearing your browser data removes them. The Blueprint app doesn't set advertising
       cookies.
@@ -61,7 +61,7 @@ const Privacy = () => (
       <li>Brevo: sending our emails and keeping the mailing list.</li>
       <li>Google: visit statistics (Google Analytics), only if you allow it.</li>
       <li>Stripe: payments and receipts.</li>
-      <li>Our WordPress site at mysticaldigits.com: the record of Premium Edition purchases.</li>
+      <li>Our WordPress site at mysticaldigits.com: the record of Complete Mystical Blueprint purchases.</li>
     </ul>
     <p>We don't sell your personal information.</p>
 

@@ -2,7 +2,7 @@
 // Premium backend client.
 //
 // WHAT A SERVER IS ACTUALLY FOR HERE
-// The Premium Edition PDF is generated entirely in the browser, so *delivery*
+// The paid PDF is generated entirely in the browser, so *delivery*
 // never needs a server. The only thing a backend adds is proof: it can confirm
 // that this visitor really paid, instead of trusting a flag in localStorage
 // that anyone can set from devtools.
@@ -67,7 +67,7 @@ export interface CheckoutResult {
   url: string;
   /**
    * "server" = checkout URL from our backend, "link" = static fallback,
-   * "restore_sent" = this address already owns the Premium Edition and the
+   * "restore_sent" = this address already owns the paid PDF and the
    * server emailed it an unlock link instead of opening a second checkout.
    */
   mode: "server" | "link" | "restore_sent";
@@ -75,7 +75,7 @@ export interface CheckoutResult {
 
 /** Shown when checkout recognised an existing buyer and emailed them instead. */
 export const RESTORE_SENT_NOTICE =
-  "You already own the Premium Edition. We've emailed you a one-time link that unlocks it in this browser. Check your inbox (and spam folder).";
+  "You already own the Complete Mystical Blueprint. We've emailed you a one-time link that unlocks it in this browser. Check your inbox (and spam folder).";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

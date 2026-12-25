@@ -263,7 +263,7 @@ describe("restore purchase UI", () => {
     render(<RestorePurchase defaultEmail="stranger@example.com" startOpen />);
     fireEvent.click(screen.getByText(/Email me a link/i));
 
-    expect(await screen.findByText(/has a Premium Edition purchase/i, {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByText(/has a Complete Mystical Blueprint purchase/i, {}, { timeout: 8000 })).toBeInTheDocument();
     expect(screen.queryByText(/couldn't find a purchase/i)).toBeNull();
   });
 

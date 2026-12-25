@@ -5,6 +5,7 @@ import { type NumerologyProfile } from "@/lib/numerology";
 import { FREE_PAGE_COUNT, blueprintSlug } from "@/lib/editions";
 import { useToast } from "@/hooks/use-toast";
 import { trackEvent } from "@/lib/analytics";
+import { pdfProblem } from "@/lib/loadProblem";
 
 interface FreePdfButtonProps {
   profile: NumerologyProfile;
@@ -13,7 +14,7 @@ interface FreePdfButtonProps {
 }
 
 export const blueprintFileName = (name: string) =>
-  `${blueprintSlug(name)}-complete-life-path-blueprint.pdf`;
+  `${blueprintSlug(name)}-free-life-path-blueprint.pdf`;
 
 const FreePdfButton = ({ profile, name, autoDownload }: FreePdfButtonProps) => {
   const [generating, setGenerating] = useState(false);
@@ -45,8 +46,8 @@ const FreePdfButton = ({ profile, name, autoDownload }: FreePdfButtonProps) => {
     } catch (err: unknown) {
       console.error("Failed to generate PDF:", err);
       toast({
-        title: "PDF Generation Failed",
-        description: err instanceof Error ? err.message : String(err),
+        title: "Your PDF wasn't made",
+        description: pdfProblem(err),
         variant: "destructive",
       });
     } finally {
@@ -68,7 +69,7 @@ const FreePdfButton = ({ profile, name, autoDownload }: FreePdfButtonProps) => {
         <Sparkles className="w-4 h-4" />
         <span className="font-ui text-xs tracking-[0.12em] uppercase">Your free PDF</span>
       </div>
-      <h3 className="font-display text-xl text-gradient-gold mb-2">Download your complete blueprint PDF</h3>
+      <h3 className="font-display text-xl text-gradient-gold mb-2">Download your free blueprint PDF</h3>
       <p className="font-body text-base text-foreground/85 mb-4 max-w-xl mx-auto">
         A {FREE_PAGE_COUNT}-page workbook built from your own six numbers — full interpretations, your timing cycle,
         the decision filter, the shadow-to-strategy map, a 30-day activation plan, and printable reflection pages.

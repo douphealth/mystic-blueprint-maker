@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import ConsentBanner from "@/components/ConsentBanner";
+import { rememberCheckout } from "@/lib/entitlement";
 import Index from "./pages/Index.tsx";
 // Everything except the landing page is split out, so a first visit downloads
 // only what the intake needs.
@@ -13,6 +14,8 @@ const Restore = lazy(() => import("./pages/Restore.tsx"));
 const Terms = lazy(() => import("./pages/Terms.tsx"));
 const Privacy = lazy(() => import("./pages/Privacy.tsx"));
 const NotFound = lazy(() => import("./pages/NotFound.tsx"));
+
+rememberCheckout();
 
 // React Query, Sonner and the tooltip provider were mounted here but nothing
 // used them; removing them takes ~40 KB (gzip) off the first load.

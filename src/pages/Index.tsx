@@ -11,6 +11,7 @@ import { cleanHandoffDob, clearHandoffFromUrl, readHandoff } from "@/lib/handoff
 import type { LifePathLeadResult } from "@/lib/lifePathLead";
 import { parseIsoDateLocal } from "@/lib/localDate";
 import { RESTORE_SENT_NOTICE } from "@/lib/premiumApi";
+import { onReturn } from "@/hooks/useOnline";
 import { trackEvent } from "@/lib/analytics";
 
 // The readings are ~100 KB of text and components. The form does not need
@@ -40,18 +41,25 @@ const Index = () => {
 
   const [waiting, setWaiting] = useState(() => pendingSession() !== null);
 
-  // A payment that was not confirmed last time: ask once more on every visit.
+  // A payment that was not confirmed last time: ask once more on every visit,
+  // and when the connection or the visitor comes back to this page.
   useEffect(() => {
-    const sessionId = pendingSession();
-    if (!sessionId) return;
-    resolveEntitlement({ sessionId, quick: true }).then((r) => {
-      if (!r.entitled) return;
-      setWaiting(false);
-      setPremiumUnlocked(true);
-      setUnlocked(true);
-      if (r.email) setEmail(r.email);
-      setRestoreNotice("Your payment is confirmed and your Premium Edition is unlocked. Open your reading to download it.");
-    }).catch(() => { /* asked again next time */ });
+    let asking = false;
+    const ask = () => {
+      const sessionId = pendingSession();
+      if (!sessionId || asking) return;
+      asking = true;
+      resolveEntitlement({ sessionId, quick: true }).then((r) => {
+        if (!r.entitled) return;
+        setWaiting(false);
+        setPremiumUnlocked(true);
+        setUnlocked(true);
+        if (r.email) setEmail(r.email);
+        setRestoreNotice("Your payment is confirmed and your Complete Mystical Blueprint is unlocked. Open your reading to download it.");
+      }).catch(() => { /* asked again next time */ }).finally(() => { asking = false; });
+    };
+    ask();
+    return onReturn(ask);
   }, []);
 
   const open = (next: Person) => {
@@ -255,7 +263,7 @@ const Index = () => {
         </p>
         {!premiumUnlocked && (
           <p className="mt-2 font-ui text-sm text-muted-foreground">
-            Bought the Premium Edition?{" "}
+            Bought the Complete Mystical Blueprint?{" "}
             <a href="/restore" className="inline-block py-1 text-primary underline underline-offset-2">Restore it</a>
           </p>
         )}

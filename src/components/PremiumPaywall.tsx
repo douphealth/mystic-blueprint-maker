@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Lock, Heart, TrendingUp, Compass, Lightbulb, Download, Star, Loader2, Zap, Layers } from "lucide-react";
 import LookInside from "@/components/LookInside";
 import RestorePurchase from "@/components/RestorePurchase";
 import PendingPurchaseNotice from "@/components/PendingPurchaseNotice";
 import { pendingSession } from "@/lib/entitlement";
-import { startCheckout, RESTORE_SENT_NOTICE } from "@/lib/premiumApi";
+import { useCheckout } from "@/hooks/useCheckout";
 import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL, PREMIUM_PAGE_COUNT } from "@/lib/editions";
-import { useToast } from "@/hooks/use-toast";
 
 const premiumModules = [
   { icon: Compass, title: "Deep Shadow Pattern Analysis", desc: "The trigger, the coping move, the cost, and the mature response — for your Life Path, Expression, Soul Urge, Personality and Birthday numbers" },
@@ -19,7 +17,7 @@ const premiumModules = [
   { icon: Zap, title: "Annual Forecast Deep Dive", desc: "Your Personal Year in depth, your position in the nine-year wave, and four months at a time with full detail" },
   { icon: Compass, title: "Personal Operating System", desc: "Five principles, a four-line decision filter, a 90-day execution board and a quarterly review protocol" },
   { icon: TrendingUp, title: "Growth Acceleration Prompts", desc: "35 uncomfortable questions across 7 domains, with space to actually write the answers" },
-  { icon: Download, title: `${PREMIUM_PAGE_LABEL} Premium Edition PDF`, desc: "A printable PDF generated from your name and birth date, yours to keep" },
+  { icon: Download, title: `${PREMIUM_PAGE_LABEL} printable PDF`, desc: "Made from your name and birth date, yours to keep" },
 ];
 
 interface PremiumPaywallProps {
@@ -30,43 +28,7 @@ interface PremiumPaywallProps {
 }
 
 const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
-  const [loading, setLoading] = useState(false);
-  const { toast } = useToast();
-
-  const [notice, setNotice] = useState("");
-
-  // Back from Stripe: the browser shows this page as it was left, with the button still on "Processing".
-  useEffect(() => {
-    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setLoading(false); };
-    window.addEventListener("pageshow", onShow);
-    return () => window.removeEventListener("pageshow", onShow);
-  }, []);
-
-  const handleUnlock = async () => {
-    setLoading(true);
-    setNotice("");
-    try {
-      // startCheckout tries the backend first and falls back to the static
-      // Stripe payment link, so the visitor is never shown a raw network error.
-      const result = await startCheckout(email);
-      if (result.mode === "restore_sent") {
-        setNotice(RESTORE_SENT_NOTICE);
-        setLoading(false);
-        return;
-      }
-      // Same tab. window.open() after an await is not a direct user gesture,
-      // so Safari and iOS block it as a popup and the button looks dead.
-      // Stripe returns to /payment-success or /payment-canceled on this site.
-      window.location.assign(result.url);
-    } catch (err: unknown) {
-      toast({
-        title: "Payment error",
-        description: err instanceof Error ? err.message : "Something went wrong. Please try again.",
-        variant: "destructive",
-      });
-      setLoading(false);
-    }
-  };
+  const { loading, notice, start } = useCheckout(email);
 
   return (
     <div>
@@ -80,10 +42,10 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
           <Lock className="w-7 h-7 text-primary" />
         </div>
         <h2 className="font-display text-2xl md:text-3xl text-gradient-gold mb-3">
-          Go Deeper — The Premium Edition
+          Go Deeper — The Complete Mystical Blueprint
         </h2>
         <p className="font-body text-lg text-foreground/85 max-w-md mx-auto leading-relaxed">
-          You've read your six core numbers in a {FREE_PAGE_COUNT}-page workbook. The Premium Edition
+          You've read your six core numbers in a {FREE_PAGE_COUNT}-page workbook. The Complete Mystical Blueprint
           is {PREMIUM_PAGE_COUNT} pages — ten further sections that turn the reading into a working system.
         </p>
       </div>
@@ -116,20 +78,21 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
         >
           <Button
             className="h-auto min-h-14 py-3 px-6 sm:px-14 w-full sm:w-auto max-w-md whitespace-normal text-sm font-display tracking-[0.08em] sm:tracking-[0.15em] uppercase bg-primary text-primary-foreground hover:bg-gold-light border-0 shadow-gold transition-all duration-300"
-            onClick={handleUnlock}
+            onClick={start}
             disabled={loading}
           >
             {loading ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Processing…</>
             ) : (
-              "Unlock The Premium Edition — $7.99"
+              "Unlock The Complete Mystical Blueprint — $7.99"
             )}
           </Button>
           <p className="font-ui text-xs text-muted-foreground mt-3 tracking-wider">
-            $7.99 one-time · No subscription · Instant PDF download
+            US$7.99 one-time · No subscription · Instant PDF download
           </p>
           <p className="font-ui text-xs text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
-            Secure checkout by Stripe. By paying you agree to the{" "}
+            Secure checkout by Stripe. It may show the price in your own currency; you see the exact amount before you
+            pay. By paying you agree to the{" "}
             <a href="/terms" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">terms</a>.
             {" "}Refunds: see our{" "}
             <a href="/terms#refunds" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">refund policy</a>.
@@ -137,7 +100,7 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
             <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">privacy notice</a>.
           </p>
           <p className="font-ui text-xs text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
-            For reflection and entertainment. The Premium Edition explores themes; it doesn't predict outcomes.
+            For reflection and entertainment. The Complete Mystical Blueprint explores themes; it doesn't predict outcomes.
           </p>
           {notice && (
             <p role="status" className="mt-4 max-w-md mx-auto rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 font-ui text-xs leading-relaxed text-foreground/80">

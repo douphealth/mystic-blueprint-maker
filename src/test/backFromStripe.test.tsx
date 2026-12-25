@@ -20,10 +20,10 @@ describe("coming back from Stripe without paying", () => {
 
   it("gives the buy button back when the browser shows the page as it was left", async () => {
     render(<PremiumPaywall email="buyer@example.com" />);
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /unlock the premium edition/i })); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /unlock the complete mystical blueprint/i })); });
     expect((screen.getByRole("button", { name: /processing/i }) as HTMLButtonElement).disabled).toBe(true);
     await back(true);
-    expect((screen.getByRole("button", { name: /unlock the premium edition/i }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("button", { name: /unlock the complete mystical blueprint/i }) as HTMLButtonElement).disabled).toBe(false);
   });
 });
 

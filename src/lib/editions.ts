@@ -19,17 +19,18 @@ export const PREMIUM_PAGE_COUNT = 61;
 export const PREMIUM_PAGE_LABEL = "60+ page";
 
 export const FREE_EDITION = {
-  name: "Complete Blueprint",
+  name: "Free Blueprint",
   pages: FREE_PAGE_COUNT,
   summary:
     "Your six-number map, full interpretations, timing cycle, decision filter, shadow-to-strategy map, a 30-day plan and printable reflection pages.",
 };
 
+/** The name is the one on the Stripe checkout and receipt. Change it there and here together. */
 export const PREMIUM_EDITION = {
-  name: "Premium Edition",
+  name: "Complete Mystical Blueprint",
   pages: PREMIUM_PAGE_COUNT,
   summary:
-    "Everything in the free edition plus nine deep sections — shadow pattern analysis, the relationship map, career and purpose alignment, wealth and legacy settings, personal codes, the full life phase map, growth prompts, a month-by-month forecast, an operating system and printable journals.",
+    "Everything in the free edition plus ten further sections — your inner architecture, shadow pattern analysis, the relationship map, career and purpose alignment, wealth and legacy settings, personal codes, the full life phase map, growth prompts, a month-by-month forecast and an operating system — and printable journals.",
 };
 
 /** Turn a display name into a safe download filename stem. */

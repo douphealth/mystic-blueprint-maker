@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { type NumerologyProfile } from "@/lib/numerology";
 import { PREMIUM_PAGE_COUNT, blueprintSlug } from "@/lib/editions";
 import { useToast } from "@/hooks/use-toast";
+import { pdfProblem } from "@/lib/loadProblem";
 
 export const premiumFileName = (name: string) =>
-  `${blueprintSlug(name)}-premium-edition-blueprint.pdf`;
+  `${blueprintSlug(name)}-complete-mystical-blueprint.pdf`;
 
 interface PremiumPdfButtonProps {
   profile: NumerologyProfile;
@@ -45,8 +46,8 @@ const PremiumPdfButton = ({ profile, name, birthDate, autoDownload }: PremiumPdf
     } catch (err: unknown) {
       console.error("Failed to generate premium PDF:", err);
       toast({
-        title: "Premium PDF generation failed",
-        description: err instanceof Error ? err.message : String(err),
+        title: "Your PDF wasn't made yet",
+        description: `Your purchase stays unlocked. ${pdfProblem(err)}`,
         variant: "destructive",
       });
     } finally {
@@ -68,15 +69,15 @@ const PremiumPdfButton = ({ profile, name, birthDate, autoDownload }: PremiumPdf
     >
       <div className="flex items-center justify-center gap-2 mb-2 text-primary">
         <Crown className="w-4 h-4" />
-        <span className="font-ui text-xs tracking-[0.12em] uppercase">Premium Edition · Unlocked</span>
+        <span className="font-ui text-xs tracking-[0.12em] uppercase">Complete Mystical Blueprint · Unlocked</span>
       </div>
       <h3 className="font-display text-xl text-gradient-gold mb-2">
-        Your {PREMIUM_PAGE_COUNT}-page Premium Edition
+        Your {PREMIUM_PAGE_COUNT}-page PDF
       </h3>
       <p className="font-body text-base text-foreground/85 mb-4 max-w-xl mx-auto">
-        Nine deep sections built from your exact numbers — shadow pattern analysis, the relationship map, career and
-        purpose alignment, wealth and legacy settings, personal codes, the full life phase map, growth prompts, a
-        month-by-month forecast, an operating system and printable journals.
+        Ten further sections built from your exact numbers — your inner architecture, shadow pattern analysis, the
+        relationship map, career and purpose alignment, wealth and legacy settings, personal codes, the full life phase
+        map, growth prompts, a month-by-month forecast and an operating system — and printable journals.
       </p>
       <Button
         onClick={generatePdf}
@@ -86,7 +87,7 @@ const PremiumPdfButton = ({ profile, name, birthDate, autoDownload }: PremiumPdf
         {generating ? (
           <>
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            Building Your Premium Edition…
+            Making your PDF…
           </>
         ) : done ? (
           <>
@@ -96,7 +97,7 @@ const PremiumPdfButton = ({ profile, name, birthDate, autoDownload }: PremiumPdf
         ) : (
           <>
             <Download className="w-4 h-4 mr-2" />
-            Download Premium Edition PDF
+            Download the Complete Mystical Blueprint
           </>
         )}
       </Button>

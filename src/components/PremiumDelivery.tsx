@@ -88,10 +88,10 @@ const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
         <AlertTriangle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
         <p className="font-body text-base text-foreground/85">
           {badName
-            ? "Your purchase is safe. The name saved here isn't in Latin letters (A-Z), so its numbers can't be calculated. Write it the way your passport spells it and your Premium Edition will be generated immediately."
+            ? "Your purchase is safe. The name saved here isn't in Latin letters (A-Z), so its numbers can't be calculated. Write it the way your passport spells it and your Complete Mystical Blueprint will be made right away."
             : badDate
-            ? "Your purchase is safe. The birth date saved here is in the future. Correct it and your Premium Edition will be generated immediately."
-            : "We need the name and birth date your reading was built from — this browser doesn't have them saved. Enter them exactly as before and your Premium Edition will be generated immediately."}
+            ? "Your purchase is safe. The birth date saved here is in the future. Correct it and your Complete Mystical Blueprint will be made right away."
+            : "We need the name and birth date your reading was built from — this browser doesn't have them saved. Enter them exactly as before and your Complete Mystical Blueprint will be made right away."}
         </p>
       </div>
 
@@ -116,7 +116,7 @@ const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
         type="submit"
         className="w-full h-auto min-h-12 whitespace-normal px-3 bg-primary text-primary-foreground hover:bg-gold-light shadow-gold font-display tracking-[0.06em] sm:tracking-[0.13em] uppercase"
       >
-        Generate My Premium Edition <ArrowRight className="w-4 h-4 ml-2" />
+        Make my Complete Mystical Blueprint <ArrowRight className="w-4 h-4 ml-2" />
       </Button>
     </form>
   );

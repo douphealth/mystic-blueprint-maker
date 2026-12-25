@@ -131,12 +131,12 @@ describe("generateBlueprintPdf (real jsPDF)", () => {
   it("reduces a full-name to a safe download filename", async () => {
     const { blueprintFileName } = await import("../components/FreePdfButton");
     expect(blueprintFileName("Amara Nightingale")).toBe(
-      "Amara-Nightingale-complete-life-path-blueprint.pdf",
+      "Amara-Nightingale-free-life-path-blueprint.pdf",
     );
     expect(blueprintFileName("  José  O'Brien / Jr. ")).toBe(
-      "Jos-O-Brien-Jr-complete-life-path-blueprint.pdf",
+      "Jos-O-Brien-Jr-free-life-path-blueprint.pdf",
     );
-    expect(blueprintFileName("")).toBe("mysticaldigits-complete-life-path-blueprint.pdf");
+    expect(blueprintFileName("")).toBe("mysticaldigits-free-life-path-blueprint.pdf");
   });
 });
 

@@ -98,7 +98,7 @@ describe("back from checkout", () => {
     window.history.replaceState(null, "", "/#reading");
     render(<Index />);
     expect(await screen.findByRole("heading", { name: "Ada Lovelace" }, { timeout: 15000 })).toBeInTheDocument();
-    expect(await screen.findByText(/Unlock The Premium Edition/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Unlock The Complete Mystical Blueprint/i)).toBeInTheDocument();
     expect(window.location.hash).toBe("");
   }, 30_000);
 });

@@ -110,8 +110,8 @@ describe("paid delivery", () => {
     renderAt(<PaymentSuccess />, PAID);
 
     // the download card is present...
-    expect(await screen.findByText(/Premium Edition · Unlocked/i, {}, { timeout: 8000 })).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: /Premium Edition/i })).toBeInTheDocument();
+    expect(await screen.findByText(/Complete Mystical Blueprint · Unlocked/i, {}, { timeout: 8000 })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Making your PDF|Download the Complete Mystical Blueprint/i })).toBeInTheDocument();
     // ...and it fires automatically, so the buyer gets the file without hunting
     await vi.waitFor(() => expect(mockSave).toHaveBeenCalled(), { timeout: 5000 });
     // the entitlement is recorded, which is what turns the paywall off
@@ -124,7 +124,7 @@ describe("paid delivery", () => {
     renderAt(<PaymentSuccess />, PAID);
 
     expect(await screen.findByText(/Full birth name/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Premium Edition · Unlocked/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Complete Mystical Blueprint · Unlocked/i)).not.toBeInTheDocument();
   });
 
   it("generates the premium edition from manually entered details", async () => {
@@ -137,9 +137,9 @@ describe("paid delivery", () => {
     fireEvent.change(container.querySelector("#delivery-month") as Element, { target: { value: "5" } });
     fireEvent.change(container.querySelector("#delivery-day") as Element, { target: { value: "15" } });
     fireEvent.change(container.querySelector("#delivery-year") as Element, { target: { value: "1990" } });
-    fireEvent.click(screen.getByText(/Generate My Premium Edition/i));
+    fireEvent.click(screen.getByText(/Make my Complete Mystical Blueprint/i));
 
-    expect(await screen.findByText(/Premium Edition · Unlocked/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Complete Mystical Blueprint · Unlocked/i)).toBeInTheDocument();
     await vi.waitFor(() => expect(mockSave).toHaveBeenCalled(), { timeout: 5000 });
   });
 
@@ -150,7 +150,7 @@ describe("paid delivery", () => {
     fireEvent.change(container.querySelector("#delivery-month") as Element, { target: { value: "5" } });
     fireEvent.change(container.querySelector("#delivery-day") as Element, { target: { value: "15" } });
     fireEvent.change(container.querySelector("#delivery-year") as Element, { target: { value: "1990" } });
-    fireEvent.click(screen.getByText(/Generate My Premium Edition/i));
+    fireEvent.click(screen.getByText(/Make my Complete Mystical Blueprint/i));
     expect(await screen.findByText(/Latin letters/i)).toBeInTheDocument();
     expect(mockSave).not.toHaveBeenCalled();
   });
@@ -158,7 +158,7 @@ describe("paid delivery", () => {
   it("rejects an incomplete manual entry with a clear message", async () => {
     sessionConfirmed();
     renderAt(<PaymentSuccess />, PAID);
-    fireEvent.click(await screen.findByText(/Generate My Premium Edition/i, {}, { timeout: 8000 }));
+    fireEvent.click(await screen.findByText(/Make my Complete Mystical Blueprint/i, {}, { timeout: 8000 }));
     expect(await screen.findByText(/enter your full birth name/i)).toBeInTheDocument();
     expect(mockSave).not.toHaveBeenCalled();
   });
@@ -170,7 +170,7 @@ describe("paid delivery", () => {
     renderAt(<PaymentSuccess />, "/payment-success");
 
     expect(await screen.findByText(/No purchase to confirm here/i, {}, { timeout: 8000 })).toBeInTheDocument();
-    expect(screen.queryByText(/Premium Edition · Unlocked/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Complete Mystical Blueprint · Unlocked/i)).not.toBeInTheDocument();
     expect(isPremiumUnlocked()).toBe(false);
     expect(mockSave).not.toHaveBeenCalled();
   });
@@ -197,8 +197,8 @@ describe("paid delivery", () => {
 
     render(<Index />);
 
-    expect(await screen.findByText(/Premium Edition · Unlocked/i, {}, { timeout: 20000 })).toBeInTheDocument();
+    expect(await screen.findByText(/Complete Mystical Blueprint · Unlocked/i, {}, { timeout: 20000 })).toBeInTheDocument();
     // the upsell must not be shown a second time
-    expect(screen.queryByText(/Unlock The Premium Edition/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Unlock The Complete Mystical Blueprint/i)).not.toBeInTheDocument();
   }, 30_000);
 });
