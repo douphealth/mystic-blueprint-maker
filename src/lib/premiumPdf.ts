@@ -59,6 +59,7 @@ export interface PdfKit {
   medal(value: number | string, cx: number, cy: number, r: number, dark?: boolean): void;
   fitText(s: string, fam: string, style: "normal" | "bold" | "italic", startSize: number, maxW: number, color: RGB, space?: number): number;
   writeLines(count: number, indent?: number, gap?: number, width?: number): void;
+  notes(label: string, hint?: string, most?: number): void;
   checkbox(x: number, top: number, s?: number): void;
   bullet(x: number, top: number, color?: RGB): void;
   compass(cx: number, cy: number, r: number): void;
@@ -171,14 +172,21 @@ function callout(kit: PdfKit, label: string, body: string, accent?: RGB, barW = 
 export function premiumInnerArchitecture(kit: PdfKit, profile: NumerologyProfile, name: string) {
   sectionPage(
     kit,
-    "Premium · The Deep Layer",
-    "Premium Section One",
+    "Part Two · The Deep Layer",
+    "Section One",
     "Your Inner Architecture",
-    "The six numbers are not six separate readings. They are three tensions, and the tensions are what you actually experience.",
+    "The six numbers are not six separate readings. They are three pairs, and the tension between the pairs is what you notice in daily life.",
   );
 
+  const same = profile.lifePath === profile.soulUrge;
+  const whose = `${name}'${/s$/i.test(name) ? "" : "s"}`;
   kit.para(
-    `Most numerology reports hand you six numbers and leave you to reconcile them. That is where most people get stuck, because the numbers genuinely do disagree — ${name}'s Life Path and Soul Urge are asking for different things, and that friction is not an error in the calculation. It is the design.`,
+    "Six separate descriptions are hard to use. This section puts them in three groups. " +
+      (!profile.soulUrge
+        ? `This name has no vowels, so it has no Soul Urge number, and the third group rests on the Personal Year alone.`
+        : same
+          ? `${whose} Life Path and Soul Urge are the same number, ${profile.lifePath}. What you are learning and what you privately want speak with one voice here. That makes this theme louder than any other in the book, and its shadow easier to overlook.`
+          : `${whose} Life Path ${profile.lifePath} and Soul Urge ${profile.soulUrge} are different numbers, so this book treats them as two voices: what you are learning, and what you privately want. They will not always agree, and that is not an error in the calculation.`),
     10.4,
   );
   kit.y += 5;
@@ -190,19 +198,19 @@ export function premiumInnerArchitecture(kit: PdfKit, profile: NumerologyProfile
     [
       "Identity",
       `Life Path ${profile.lifePath} · Birthday ${profile.birthday}`,
-      "What you are here to become. Fixed at birth, unaffected by your name, and the slowest of the three to change.",
+      "What you are learning to become. It comes from your birth date alone and has nothing to do with your name.",
       kit.C.PURPLE,
     ],
     [
       "Expression",
       `Expression ${profile.expression} · Personality ${profile.personality}`,
-      "How you are built to operate in the world. This is your capability, your output, and the impression you leave.",
+      "How you work in the world: your abilities, what you make with them, and the impression you leave.",
       kit.C.GOLD_DEEP,
     ],
     [
       "Desire",
-      `Soul Urge ${profile.soulUrge} · Personal Year ${profile.personalYear}`,
-      "What you privately need in order to feel satisfied — and the seasonal timing you are currently inside of.",
+      `${profile.soulUrge ? `Soul Urge ${profile.soulUrge} · ` : ""}Personal Year ${profile.personalYear}`,
+      `What you privately need in order to feel satisfied, together with the theme tradition gives to ${profile.year}.`,
       kit.C.ROSE,
     ],
   ];
@@ -211,7 +219,7 @@ export function premiumInnerArchitecture(kit: PdfKit, profile: NumerologyProfile
     kit.ensure(30);
     const top = kit.y;
     kit.font(kit.FONT.body, "normal", 9.6, kit.C.INK_SOFT, 0);
-    const lines = kit.doc.splitTextToSize(body, kit.CW - 52) as string[];
+    const lines = kit.doc.splitTextToSize(body, kit.CW - 76) as string[];
     const ht = Math.max(20, 9 + lines.length * (9.6 * kit.PT2MM * 1.42) + 4);
     kit.box(kit.M, top, kit.CW, ht, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
     kit.doc.setFillColor(col[0], col[1], col[2]);
@@ -221,7 +229,7 @@ export function premiumInnerArchitecture(kit: PdfKit, profile: NumerologyProfile
     kit.font(kit.FONT.ui, "bold", 5.8, kit.C.GOLD_DEEP, 0.85);
     kit.doc.text(nums.toUpperCase(), kit.M + 4.5, top + 12);
     kit.font(kit.FONT.body, "normal", 9.6, kit.C.INK_SOFT, 0);
-    lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 48, top + 7.6 + i * (9.6 * kit.PT2MM * 1.42)));
+    lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 71, top + 7.6 + i * (9.6 * kit.PT2MM * 1.42)));
     kit.y = top + ht + 4;
   });
 
@@ -229,11 +237,12 @@ export function premiumInnerArchitecture(kit: PdfKit, profile: NumerologyProfile
   callout(
     kit,
     "How to read this workbook",
-    `Read the tension, not the number. Where your Identity and your Desire disagree, that gap is where most of your recurring frustration lives — and it is also where your most distinctive work comes from. The Shadow section later in this book exists specifically to make that gap visible.`,
+    "Read the tension, not the number. When something keeps frustrating you, look first at the place where your Identity and your Desire pull in different directions. The Shadow section that follows gives you a way to write it down.",
     kit.C.GOLD,
   );
 
-  writeIn(kit, "In my own words", 3, `Where do ${name}'s Life Path and Soul Urge most obviously disagree in daily life?`);
+  kit.notes("In my own words", same || !profile.soulUrge ? "Where does this number show itself most clearly in my daily life?" : "Where do my Life Path and my Soul Urge pull in different directions in daily life?");
+
   kit.footer();
 }
 
@@ -244,14 +253,14 @@ export function premiumInnerArchitecture(kit: PdfKit, profile: NumerologyProfile
 export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, name: string) {
   sectionPage(
     kit,
-    "Premium · Shadow Patterns",
-    "Premium Section Two",
+    "Part Two · Shadow Patterns",
+    "Section Two",
     "Deep Shadow Pattern Analysis",
     "Your shadow is not the opposite of your strengths. It is those same strengths running without supervision.",
   );
 
   kit.para(
-    "Each number carries a distortion that only appears under load. The distortion is not random — it is the predictable failure mode of the gift. A person wired for independence becomes controlling when they feel cornered. A person wired for harmony disappears when the room gets tense. Neither is a character flaw; both are the strength over-applied because nothing else was available in the moment.",
+    "Each number carries a distortion that only appears under load. The distortion is not random — it is the usual way the gift goes wrong. An independent person becomes controlling when they feel cornered. A peaceful person disappears when the room gets tense. Neither is a character flaw; both are a strength used too much because nothing else came to mind.",
     10.4,
   );
   kit.y += 4;
@@ -259,16 +268,16 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
   kit.eyebrow("The shadow loop", kit.C.ROSE);
   kit.y += 1.4;
   kit.para(
-    "Every shadow follows the same four-stage structure. Recognising the stage you are in is the entire skill, because the loop can only be interrupted at stage two — once you are in the coping move, it is already running.",
+    "This book describes every shadow in the same four stages. Stage two is the easiest place to interrupt the loop, so the skill is to notice which stage you are in.",
     10.2,
   );
   kit.y += 3;
 
   const loop: [string, string][] = [
-    ["1 · The trigger", "A repeated emotion or situation. Usually small, usually familiar, usually the same one as last time."],
-    ["2 · The coping move", "What you actually do about it. This is the interruption point. Everything before it is information."],
-    ["3 · The cost", "What the coping move takes from you — time, trust, energy, or a relationship you wanted to keep."],
-    ["4 · The mature response", "What this looks like when you are resourced, honest, and not in a hurry."],
+    ["The trigger", "A repeated emotion or situation. Usually small, usually familiar, usually the same one as last time."],
+    ["The coping move", "What you actually do about it. This is the interruption point. Everything before it is information."],
+    ["The cost", "What the coping move takes from you — time, trust, energy, or a relationship you wanted to keep."],
+    ["The mature response", "What this looks like when you are resourced, honest, and not in a hurry."],
   ];
   loop.forEach(([label, body], i) => {
     kit.ensure(16);
@@ -279,7 +288,6 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
     kit.para(body, 9.8, kit.C.INK_SOFT, "normal", 9.4, 1.42);
     kit.y += 3.2;
   });
-  kit.footer();
 
   // ---- the core shadows, in full ------------------------------------------
   const coreShadows: [string, number, string][] = [
@@ -290,10 +298,25 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
   coreShadows.forEach(([label, num, note], idx) => {
     const s = shadowProfiles[num];
     if (!s) return;
+    if (idx > 0 && num === profile.lifePath) {
+      // one number in both places: the same page twice would be filler
+      kit.footer();
+      kit.newPage("cream", "Part Two · Shadow Patterns");
+      kit.fullPageTitle("Section Two", `${s.loop}, Twice`, `Your Life Path and your Expression are both ${num}, so the loop on the previous page has two doors into your life: how you grow, and how you work.`);
+      kit.y += 3;
+      kit.para("When two of your main numbers are the same, there is no second voice to balance the first. That can be a strength: you rarely send mixed signals. It also means nobody inside the room argues when the loop starts. Use this page to see where it runs most often.", 10.2);
+      kit.y += 5;
+      writeIn(kit, "How the loop looks at work", 4, "One recent situation. What happened first, and what did I do?");
+      writeIn(kit, "How it looks outside work", 4, "At home, with friends, or with money and time.");
+      writeIn(kit, "Which of the two costs me more", 3);
+      kit.y += 1;
+      callout(kit, "The practice, a second time", "Do the practice from the previous page once at work and once at home. Then compare the two. The place where it was harder is the place to begin.", kit.C.PURPLE);
+      return;
+    }
     if (idx > 0) {
       kit.footer();
-      kit.newPage("cream", "Premium · Shadow Patterns");
-      kit.fullPageTitle("Premium Section Two", `${label} ${num} — ${s.loop}`, note);
+      kit.newPage("cream", "Part Two · Shadow Patterns");
+      kit.fullPageTitle("Section Two", `${label} ${num} — ${s.loop}`, note);
       kit.y += 3;
     } else {
       kit.y += 2;
@@ -305,7 +328,7 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
     pairRow(kit, ["The trigger", s.trigger], ["The coping move", s.coping], kit.C.ROSE);
     pairRow(kit, ["What it costs", s.cost], ["The mature response", s.mature], kit.C.GOLD_DEEP);
     callout(kit, "The practice", s.practice, kit.C.PURPLE);
-    writeIn(kit, "Where I recognise this", 2, "Name one specific recent situation, not a general tendency.");
+    writeIn(kit, "Where I recognize this", idx > 0 ? 6 : 2, "Name one specific recent situation, not a general tendency.");
   });
   kit.footer();
 
@@ -315,10 +338,16 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
     ["Personality", profile.personality],
     ["Birthday", profile.birthday],
   ].filter(([, n]) => shadowProfiles[n as number]) as [string, number][];
+  const quieter: Record<string, string> = {
+    "Soul Urge": "Here it runs quietly, in what you want but do not say.",
+    Personality: "Here it shows in how other people experience you, often before you notice it yourself.",
+    Birthday: "Here it is attached to a talent, so it can easily pass for skill.",
+  };
+  const printed = new Map<number, string>([[profile.expression, "Expression"], [profile.lifePath, "Life Path"]]);
 
-  kit.newPage("cream", "Premium · Shadow Patterns");
+  kit.newPage("cream", "Part Two · Shadow Patterns");
   kit.fullPageTitle(
-    "Premium Section Two",
+    "Section Two",
     "The Supporting Shadows",
     "Your Soul Urge, Personality and Birthday shadows are quieter than the two above, but they are the ones that show up in ordinary weeks.",
   );
@@ -329,6 +358,19 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
     kit.ensure(56);
     kit.eyebrow(`${label} ${num} · ${s.loop}`, kit.C.GOLD_DEEP);
     kit.y += 1.6;
+    const before = printed.get(num);
+    if (before) {
+      kit.para(`This is the same number as your ${before}, so the ${s.loop.replace("The ", "")} applies here too. ${quieter[label]}`, 9.8, kit.C.INK_SOFT, "normal", 0, 1.42);
+      kit.y += 0.6;
+      kit.para("Where have I seen it this month?", 9.6, kit.C.INK_FAINT, "italic", 0, 1.42);
+      kit.y -= 1;
+      kit.writeLines(3);
+      kit.y += 3;
+      kit.rule(kit.CW, kit.C.RULE_SOFT, 0, 0.25);
+      kit.y += 4;
+      return;
+    }
+    printed.set(num, label);
     kit.para(`Trigger: ${s.trigger}`, 9.8, kit.C.INK, "bold", 0, 1.4);
     kit.y += 0.6;
     kit.para(`Coping move: ${s.coping}`, 9.6, kit.C.INK_SOFT, "normal", 0, 1.42);
@@ -338,20 +380,21 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
     kit.para(`Mature: ${s.mature}`, 9.6, kit.C.INK, "normal", 0, 1.42);
     kit.y += 1.2;
     kit.rule(kit.CW, kit.C.RULE_SOFT, 0, 0.25);
-    kit.y += 3;
+    kit.y += 4;
   });
+  if (kit.y < 190) writeIn(kit, "The one I notice least", 5, "Which of these three would the people around me point to first?");
   kit.footer();
 
   // ---- the inventory worksheet -------------------------------------------
-  kit.newPage("cream", "Premium · Shadow Patterns");
+  kit.newPage("cream", "Part Two · Shadow Patterns");
   kit.fullPageTitle(
-    "Premium Section Two",
+    "Section Two",
     "The Shadow Inventory",
-    "The single most useful page in this book. Fill it in from memory now, then again in thirty days.",
+    "Fill this in from memory now, and again in thirty days. Then compare the two.",
   );
   kit.y += 3;
   kit.para(
-    "Patterns become visible through repetition, not through insight. Write down the last four times this pattern ran. If you cannot remember four, that is itself information — it usually means the pattern is running right now.",
+    "Patterns become visible through repetition. Write down the last times your pattern ran, up to six. If you cannot remember any, leave the page open and fill it in as you notice them.",
     10.2,
   );
   kit.y += 4;
@@ -367,9 +410,9 @@ export function premiumShadowAnalysis(kit: PdfKit, profile: NumerologyProfile, n
 
   for (let i = 0; i < 6; i++) {
     kit.ensure(18);
-    kit.medal(String(i + 1), kit.M + 4.4, kit.y + 2.2, 2.9);
-    kit.writeLines(2, 30, 7.2, kit.CW - 30);
-    kit.y += 4.4;
+    kit.medal(String(i + 1), kit.M + 4.4, kit.y + 5, 2.9);
+    kit.writeLines(3, 30, 7.4, kit.CW - 30);
+    kit.y += 5.6;
   }
   kit.footer();
 }
@@ -382,14 +425,14 @@ export function premiumRelationship(kit: PdfKit, profile: NumerologyProfile, nam
   const sig = relationshipSignatures[profile.lifePath];
   sectionPage(
     kit,
-    "Premium · Relationships",
-    "Premium Section Three",
-    "Relationship Compatibility Map",
+    "Part Two · Relationships",
+    "Section Three",
+    "The Relationship Map",
     "What you need, what you give, what you fear, and who you keep attracting — read from your Life Path.",
   );
 
   kit.para(
-    "Compatibility in numerology is not a score out of ten. Two numbers that 'clash' can build something neither could build alone, and two numbers that 'harmonise' can agree themselves into stagnation. What matters is knowing which friction you are signing up for before you sign up for it.",
+    "Compatibility in numerology is not a score out of ten. Two numbers that 'clash' can build something neither could build alone, and two numbers that 'harmonize' can agree themselves into stagnation. The use of a page like this is to give the two of you something to talk about.",
     10.4,
   );
   kit.y += 5;
@@ -409,8 +452,8 @@ export function premiumRelationship(kit: PdfKit, profile: NumerologyProfile, nam
     kit.font(kit.FONT.ui, "bold", 5.9, kit.C.GOLD_DEEP, 0.85);
     kit.doc.text(label.toUpperCase(), kit.M, kit.y + 3.4);
     kit.font(kit.FONT.body, "normal", 9.9, kit.C.INK_SOFT, 0);
-    const lines = kit.doc.splitTextToSize(body, kit.CW - 42) as string[];
-    lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 42, kit.y + 3.4 + i * (9.9 * kit.PT2MM * 1.42)));
+    const lines = kit.doc.splitTextToSize(body, kit.CW - 58) as string[];
+    lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 58, kit.y + 3.4 + i * (9.9 * kit.PT2MM * 1.42)));
     kit.y += Math.max(7, lines.length * (9.9 * kit.PT2MM * 1.42)) + 4.4;
     kit.rule(kit.CW, kit.C.RULE_SOFT, 0, 0.2);
     kit.y += 3.4;
@@ -420,17 +463,18 @@ export function premiumRelationship(kit: PdfKit, profile: NumerologyProfile, nam
   callout(
     kit,
     "The pattern worth watching",
-    sig.friction + " This is not a prediction. It is the specific place where your design, left unexamined, will cost you something you did not intend to spend.",
+    "Read the last line above once more. It is not a prediction. It is the habit this number is said to fall into when nobody is paying attention, so the useful question is when it last happened.",
     kit.C.ROSE,
   );
+  writeIn(kit, "When it last happened", 3, "And what would I say, now that it is over?");
   kit.footer();
 
   // ---- the pairing table --------------------------------------------------
-  kit.newPage("cream", "Premium · Relationships");
+  kit.newPage("cream", "Part Two · Relationships");
   kit.fullPageTitle(
-    "Premium Section Three",
-    `Life Path ${profile.lifePath} Paired With Each Life Path`,
-    "Every pairing below is workable. Mirror pairings are the ones people describe as 'we just got each other instantly'. Catalytic pairings are the ones they describe as 'I have never felt anything like this and I am exhausted'. Both descriptions are accurate.",
+    "Section Three",
+    `Life Path ${profile.lifePath} With Every Life Path`,
+    "What each number is said to need from a partner. The small labels are this workbook's own shorthand, set by simple arithmetic and nothing else: they are a way to start talking, not a verdict on anybody.",
   );
   kit.y += 2;
 
@@ -462,9 +506,13 @@ export function premiumRelationship(kit: PdfKit, profile: NumerologyProfile, nam
     return { other, body, lines: kit.doc.splitTextToSize(body, textW) as string[] };
   });
 
+  const key = "Mirror: the same number.  Supportive: together they make a multiple of three.  Catalytic: a neighboring number.  Growth: the rest.";
+  kit.para(key, 9, kit.C.INK_FAINT, "normal", 0, 1.35);
+  kit.y += 1.6;
+
   measured.forEach(({ other, lines }) => {
     const k = KIND[harmony(profile.lifePath, other)];
-    const ht = Math.max(13.4, 5.4 + lines.length * LINE + 2);
+    const ht = Math.max(12.6, 5.4 + lines.length * LINE + 2);
     kit.ensure(ht + 2.6);
     const top = kit.y;
     kit.box(kit.M, top, kit.CW, ht, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
@@ -478,22 +526,22 @@ export function premiumRelationship(kit: PdfKit, profile: NumerologyProfile, nam
   kit.footer();
 
   // ---- red flags and the audit -------------------------------------------
-  kit.newPage("cream", "Premium · Relationships");
+  kit.newPage("cream", "Part Two · Relationships");
   kit.fullPageTitle(
-    "Premium Section Three",
+    "Section Three",
     "Red Flags, Green Lights, And The Audit",
-    "A checklist you can actually use, followed by the questions most people avoid until year three.",
+    "Two short checklists for any close relationship, whatever the numbers say, and two questions to answer in writing.",
   );
   kit.y += 3;
 
-  kit.eyebrow("Green lights — be suspicious of anyone who cannot do these", kit.C.PURPLE);
+  kit.eyebrow("Green lights — good signs in anyone close to you", kit.C.PURPLE);
   kit.y += 1.6;
   const greens = [
     "Can hear a boundary without treating it as a rejection.",
     "Says what they mean the first time, so you are not decoding.",
     "Has a life you are not required to rescue.",
     "Can be wrong out loud without collapsing or counter-attacking.",
-    "Wants you to be impressive, not manageable.",
+    "Is glad when something goes well for you.",
     "Repairs after conflict instead of storing it.",
   ];
   greens.forEach((g) => {
@@ -504,7 +552,7 @@ export function premiumRelationship(kit: PdfKit, profile: NumerologyProfile, nam
   });
   kit.y += 3;
 
-  kit.eyebrow("Red flags — the ones your number specifically under-reacts to", kit.C.ROSE);
+  kit.eyebrow("Red flags — easy to miss when you like someone", kit.C.ROSE);
   kit.y += 1.6;
   const reds = [
     "They are only generous when they are being watched.",
@@ -522,8 +570,8 @@ export function premiumRelationship(kit: PdfKit, profile: NumerologyProfile, nam
   });
   kit.y += 4;
 
-  writeIn(kit, "The honest audit", 3, "Which of the above did I recognise in a current or recent relationship, and what did I tell myself about it?");
-  writeIn(kit, "The conversation I am avoiding", 2, "The sentence I would say if I trusted the relationship could hold it.");
+  writeIn(kit, "The honest audit", 3, "Which of these did I recognize in a current or recent relationship, and what did I tell myself about it?");
+  writeIn(kit, "The conversation I am avoiding", 4, "The sentence I would say if I trusted the relationship could hold it.");
   kit.footer();
 }
 
@@ -537,14 +585,14 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
 
   sectionPage(
     kit,
-    "Premium · Career & Purpose",
-    "Premium Section Four",
+    "Part Two · Career & Purpose",
+    "Section Four",
     "Career & Purpose Alignment",
     "Your Expression number describes how you are built to produce. Your Life Path describes what the producing is for.",
   );
 
   kit.para(
-    `These are two different questions and they are usually answered separately. ${name}'s Expression ${profile.expression} is the machinery — the way you solve problems and what kind of output feels natural. The Life Path ${profile.lifePath} is the purpose the machinery serves. Work that matches the Expression but not the Life Path pays well and feels hollow. Work that matches the Life Path but not the Expression feels meaningful and exhausts you.`,
+    `These are two different questions. ${name}'${/s$/i.test(name) ? "" : "s"} Expression ${profile.expression} is the machinery — the way you solve problems and what kind of output feels natural. The Life Path ${profile.lifePath} is the purpose the machinery serves. Work that matches only the first can feel skilled but hollow. Work that matches only the second can feel meaningful but tiring.`,
     10.4,
   );
   kit.y += 5;
@@ -570,7 +618,13 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
   kit.y += 2;
   kit.eyebrow(`Life Path ${profile.lifePath} · what the work is for`, kit.C.PURPLE);
   kit.y += 1.6;
-  const lifeRows: [string, string][] = [
+  if (profile.lifePath === profile.expression) {
+    kit.para("Your Life Path is the same number, so the list above answers both questions. That makes a good match easy to recognize, and it makes the blind spot easy to miss: the work this number never mentions and you enjoy anyway.", 9.9, kit.C.INK_SOFT);
+    kit.y += 4;
+    writeIn(kit, "Work I enjoy that is not on the list", 3);
+    writeIn(kit, "What that says about the list", 2);
+  }
+  const lifeRows: [string, string][] = profile.lifePath === profile.expression ? [] : [
     ["Environments", cvLife.environments],
     ["Roles", cvLife.roles],
     ["Avoid", cvLife.avoid],
@@ -584,14 +638,15 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
     lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 34, kit.y + 3.2 + i * (9.9 * kit.PT2MM * 1.42)));
     kit.y += Math.max(7, lines.length * (9.9 * kit.PT2MM * 1.42)) + 3.6;
   });
+  kit.notes("What I would add or cross out", "Which of these lines is true of my work today, and which one is not?");
   kit.footer();
 
   // ---- business models + fit grid ----------------------------------------
-  kit.newPage("cream", "Premium · Career & Purpose");
+  kit.newPage("cream", "Part Two · Career & Purpose");
   kit.fullPageTitle(
-    "Premium Section Four",
-    "Three Models That Fit You",
-    "Not job titles — structures. The structure determines whether your natural way of working is an asset or a liability.",
+    "Section Four",
+    "Three Ways Of Working To Consider",
+    "Not job titles, but structures. Use them to think with; they are not career, business, or financial advice.",
   );
   kit.y += 3;
 
@@ -605,10 +660,10 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
     kit.font(kit.FONT.body, "normal", 9.4, kit.C.INK_SOFT, 0);
     const note =
       i === 0
-        ? "The lowest-risk entry point. Uses what you already know and can be started without capital."
+        ? "Often the simplest place to start, because it uses what you already know."
         : i === 1
-          ? "The compounding option. Slower to start, worth considerably more after three years."
-          : "The highest-ceiling option. Requires help, and rewards patience.";
+          ? "Usually slower to build. Worth a look if you like to stay with one thing for a long time."
+          : "The largest of the three in scope, and the one that most needs other people.";
     (kit.doc.splitTextToSize(note, kit.CW - 24) as string[]).forEach((ln, k) =>
       kit.doc.text(ln, kit.M + 19, top + 14.6 + k * (9.4 * kit.PT2MM * 1.4)),
     );
@@ -619,7 +674,7 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
   kit.eyebrow("The fit grid — score the opportunity you are currently considering", kit.C.GOLD_DEEP);
   kit.y += 1.6;
   kit.para(
-    "Score each line from 1 (nothing like me) to 5 (exactly like me). Below 22 out of 35, you are about to pay for someone else's dream with your own energy.",
+    "Score each line from 1 (nothing like me) to 5 (exactly like me). The total matters less than the lowest line. Start there, and ask what would have to change.",
     9.8,
     kit.C.INK_FAINT,
     "italic",
@@ -632,12 +687,12 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
     "Success in this role would use my strongest natural ability.",
     "I would not have to perform a personality I do not have.",
     "The outcome of this work means something to me beyond income.",
-    "The people around me would want me to be impressive, not manageable.",
+    "The people around me would want me to do well, not only to fit in.",
     "I would still choose this if nobody ever knew I had done it.",
   ];
   fitRows.forEach((r) => {
     kit.ensure(13);
-    kit.checkbox(kit.M, kit.y - 2.4);
+    kit.bullet(kit.M + 1.4, kit.y - 1.2);
     kit.font(kit.FONT.body, "normal", 9.7, kit.C.INK_SOFT, 0);
     const lines = kit.doc.splitTextToSize(r, kit.CW - 26) as string[];
     lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 5.4, kit.y + i * (9.7 * kit.PT2MM * 1.4)));
@@ -645,18 +700,20 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
     kit.doc.text("__ / 5", kit.M + kit.CW - 14, kit.y);
     kit.y += lines.length * (9.7 * kit.PT2MM * 1.4) + 4.4;
   });
+  kit.y += 2;
+  writeIn(kit, "The lowest line, and what would have to change", 4);
   kit.footer();
 
   // ---- purpose statement builder -----------------------------------------
-  kit.newPage("cream", "Premium · Career & Purpose");
+  kit.newPage("cream", "Part Two · Career & Purpose");
   kit.fullPageTitle(
-    "Premium Section Four",
+    "Section Four",
     "The Purpose Statement Builder",
-    "A purpose statement that cannot be falsified is a slogan. This one is built to be tested.",
+    "One sentence about who you help and how, built from things you have already done.",
   );
   kit.y += 3;
   kit.para(
-    "Purpose is not discovered in a single moment of clarity. It is assembled from evidence — from the things you have already done that produced energy rather than only income. Build it from memory, not from aspiration.",
+    "You do not need a single moment of clarity for this. Start with evidence: the things you have already done that left you with more energy than you started with. Build the sentence from memory, not from aspiration.",
     10.2,
   );
   kit.y += 4;
@@ -676,39 +733,41 @@ export function premiumCareer(kit: PdfKit, profile: NumerologyProfile, name: str
   kit.footer();
 
   // ---- testing the statement ---------------------------------------------
-  kit.newPage("cream", "Premium · Career & Purpose");
+  kit.newPage("cream", "Part Two · Career & Purpose");
   kit.fullPageTitle(
-    "Premium Section Four",
+    "Section Four",
     "Testing The Statement",
-    "A purpose statement that cannot be falsified is a slogan. Four questions decide whether yours is real.",
+    "Four questions to find out where your sentence is still vague.",
   );
   kit.y += 3;
   kit.para(
-    "Most purpose statements fail for the same reason: they are written to sound true rather than to be checkable. These four questions are not motivational. Each one is designed to find the specific way your sentence is vague.",
+    "It is easy to write a sentence that sounds true, and harder to write one you can check. These questions are not motivational. Each one looks for a different kind of vagueness.",
     10.2,
   );
   kit.y += 5;
 
   [
     "Could a competitor say the same sentence without lying? If yes, it is not specific enough.",
-    "Does it name a person, or a demographic? Demographics do not buy things, and they do not remember you.",
-    "Does it promise an outcome someone would pay to skip the learning curve on?",
+    "Does it name a person, or a category? It is easier to help a person.",
+    "Does it name a result that this person would recognize as useful?",
     "Could I deliver this tomorrow with what I already have? If not, what exactly is missing?",
   ].forEach((q, i) => {
     kit.ensure(22);
-    kit.medal(String(i + 1), kit.M + 3.4, kit.y + 2.2, 3.3);
+    kit.medal(String(i + 1), kit.M + 3.4, kit.y - 0.6, 3.3);
     kit.para(q, 10, kit.C.INK_SOFT, "normal", 10, 1.44);
-    kit.y += 4;
+    kit.y -= 2.4;
+    kit.writeLines(2, 10, 7.4, kit.CW - 10);
+    kit.y += 6;
   });
 
   kit.y += 2;
-  writeIn(kit, "My refined statement, after the four tests", 3);
+  writeIn(kit, "My sentence, after the four tests", 4);
 
   kit.y += 1;
   callout(
     kit,
     "The standard to aim for",
-    "A statement that survives all four tests will feel narrower than you want it to. That is the point — narrow is what makes it findable. You can always widen it once people are actually paying for the narrow version.",
+    "A statement that survives all four tests will feel narrower than you want it to. That is the point — narrow is what makes it findable. You can always widen it later.",
     kit.C.GOLD,
   );
   kit.footer();
@@ -724,14 +783,14 @@ export function premiumWealth(kit: PdfKit, profile: NumerologyProfile, name: str
 
   sectionPage(
     kit,
-    "Premium · Wealth & Legacy",
-    "Premium Section Five",
-    "Wealth & Legacy Settings",
-    "Most people do not have an income problem. They have a pattern that returns the income to zero at a predictable rate.",
+    "Part Two · Money & Legacy",
+    "Section Five",
+    "Money & Legacy",
+    "A look at your habits with money, not a forecast of it. Nothing on these pages is financial advice.",
   );
 
   kit.para(
-    `Your Life Path ${profile.lifePath} sets the archetype: the way you are naturally built to earn. Your Expression ${profile.expression} sets the channel: the way that earning actually reaches you. When the two disagree, you will often earn well and keep nothing, or keep everything and earn too little to matter.`,
+    `Your Life Path ${profile.lifePath} gives the archetype: the attitude to earning that this workbook links with the number. Your Expression ${profile.expression} gives the channel: how that attitude tends to show in what you offer. Read both as a description of habits, and check them against your own records.`,
     10.4,
   );
   kit.y += 5;
@@ -746,18 +805,18 @@ export function premiumWealth(kit: PdfKit, profile: NumerologyProfile, name: str
   kit.font(kit.FONT.display, "bold", 16, kit.C.INK, 0.4);
   kit.doc.text(`${ma.archetype}`, kit.M + 4, top + 15.6);
   kit.font(kit.FONT.body, "italic", 9.4, kit.C.INK_FAINT, 0);
-  kit.doc.text(`Life Path ${profile.lifePath} · channelled through Expression ${profile.expression} (${maExpr.archetype})`, kit.M + 4, top + 22);
+  kit.doc.text(profile.lifePath === profile.expression ? `Life Path ${profile.lifePath} · your Expression is the same number` : `Life Path ${profile.lifePath} · expressed through Expression ${profile.expression} (${maExpr.archetype})`, kit.M + 4, top + 22);
   kit.y = top + 34 + 5;
 
-  labelled(kit, "How you naturally earn", ma.earns, kit.C.GOLD_DEEP);
-  labelled(kit, "Where it leaks", ma.leaks, kit.C.ROSE);
-  callout(kit, "Your one financial rule", ma.rule, kit.C.PURPLE);
+  labelled(kit, "How this number likes to earn", ma.earns, kit.C.GOLD_DEEP);
+  labelled(kit, "Where money tends to slip away", ma.leaks, kit.C.ROSE);
+  callout(kit, "A rule of thumb to try", ma.rule, kit.C.PURPLE);
 
   kit.y += 2;
   kit.eyebrow("The leak audit", kit.C.GOLD_DEEP);
   kit.y += 1.6;
   kit.para(
-    "Look at the last three months of statements and mark every outgoing that did not produce something you could point at. The total is your leak rate. Most people find it is between ten and thirty percent.",
+    "Look at the last three months of statements and mark every payment you would not make again. Write the monthly amount beside each line. There is no right total; the point is to see it.",
     9.9,
     kit.C.INK_SOFT,
   );
@@ -765,10 +824,10 @@ export function premiumWealth(kit: PdfKit, profile: NumerologyProfile, name: str
   const leakRows: [string, string][] = [
     ["Leak category", "Monthly cost"],
     ["Subscriptions I would not rebuy today", ""],
-    ["Tools bought instead of sold", ""],
-    ["Discounts given to avoid an awkward conversation", ""],
+    ["Tools bought and not used", ""],
+    ["Favors and discounts given to avoid an awkward conversation", ""],
     ["Work started and abandoned", ""],
-    ["Spending that was really emotional regulation", ""],
+    ["Spending that was really about a bad day", ""],
   ];
   leakRows.forEach(([label], i) => {
     kit.ensure(11);
@@ -791,34 +850,38 @@ export function premiumWealth(kit: PdfKit, profile: NumerologyProfile, name: str
   kit.footer();
 
   // ---- legacy -------------------------------------------------------------
-  kit.newPage("cream", "Premium · Wealth & Legacy");
+  kit.newPage("cream", "Part Two · Money & Legacy");
   kit.fullPageTitle(
-    "Premium Section Five",
+    "Section Five",
     "The Legacy Builder",
     "Legacy is not what you leave behind. It is what keeps working after you stop.",
   );
   kit.y += 3;
   kit.para(
-    "There is a useful test for whether something is a job or an asset: if you stopped completely for ninety days, would it survive? Most income does not. That is not a failure — it is a design choice, and it can be changed deliberately rather than by accident.",
+    "Here is a question to think with: if you stopped completely for ninety days, what would keep going without you? Often the honest answer is: not much. That is not a failure. It is simply good to know, and to choose on purpose.",
     10.2,
   );
   kit.y += 4;
 
   kit.eyebrow("What I am currently building", kit.C.GOLD_DEEP);
   kit.y += 1.6;
+  kit.para("Estimate how your working week divides. The three lines should add up to 100.", 9.8, kit.C.INK_FAINT, "italic");
+  kit.y += 2.6;
   const buildRows: [string, string][] = [
-    ["Income (stops when I stop)", "60"],
-    ["Systems (keep working briefly)", "30"],
-    ["Assets (keep working without me)", "10"],
+    ["Work that stops when I stop", "%"],
+    ["Work that keeps going for a while", "%"],
+    ["Work that stays useful without me", "%"],
   ];
   buildRows.forEach(([label, hint]) => {
     kit.ensure(13);
-    kit.checkbox(kit.M, kit.y - 2.4);
-    kit.font(kit.FONT.body, "normal", 9.7, kit.C.INK_SOFT, 0);
-    kit.doc.text(`${label}`, kit.M + 5.4, kit.y);
-    kit.font(kit.FONT.body, "italic", 8.8, kit.C.INK_FAINT, 0);
-    kit.doc.text(hint, kit.M + 5.4, kit.y + 4.4);
-    kit.y += 10;
+    kit.bullet(kit.M + 1.4, kit.y - 1.2);
+    kit.font(kit.FONT.body, "normal", 9.9, kit.C.INK_SOFT, 0);
+    kit.doc.text(label, kit.M + 5.4, kit.y);
+    kit.doc.setDrawColor(kit.C.RULE[0], kit.C.RULE[1], kit.C.RULE[2]);
+    kit.doc.setLineWidth(0.2);
+    kit.doc.line(kit.M + 74, kit.y + 0.8, kit.M + 94, kit.y + 0.8);
+    kit.doc.text(hint, kit.M + 95.5, kit.y);
+    kit.y += 8;
   });
   kit.y += 3;
 
@@ -829,8 +892,8 @@ export function premiumWealth(kit: PdfKit, profile: NumerologyProfile, name: str
   kit.y += 1;
   callout(
     kit,
-    "The uncomfortable question",
-    "If everything you personally do stopped tomorrow, what would still be standing? The honest answer to that question is your actual net worth — regardless of what the bank says.",
+    "One more question",
+    "If everything you personally do stopped tomorrow, what would still be standing? Write the honest answer first, and then the one you would like to give in five years.",
     kit.C.GOLD,
   );
 
@@ -839,7 +902,7 @@ export function premiumWealth(kit: PdfKit, profile: NumerologyProfile, name: str
 }
 
 // ---------------------------------------------------------------------------
-// Section 6 — personalised lucky codes
+// Section 6 — personalized lucky codes
 // ---------------------------------------------------------------------------
 
 export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name: string) {
@@ -848,10 +911,10 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
 
   sectionPage(
     kit,
-    "Premium · Personal Codes",
-    "Premium Section Six",
-    "Personalised Lucky Codes",
-    "Colour, element, direction, day and number — mapped from your Life Path and cross-checked against your Expression.",
+    "Part Two · Personal Codes",
+    "Section Six",
+    "Your Personal Codes",
+    "Color, stone, element, direction, day, and number: the symbols this workbook links with your Life Path and your Expression.",
   );
 
   kit.para(luckyCodeDisclaimer, 9.8, kit.C.INK_FAINT, "italic");
@@ -867,18 +930,18 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
   kit.y = top + 11;
 
   const codeRows: [string, string][] = [
-    ["Power colours", lc.colors.join("  ·  ")],
+    ["Power colors", lc.colors.join("  ·  ")],
     ["Crystal", lc.crystal],
     ["Element", lc.element],
     ["Direction", lc.direction],
-    ["Favourable days", lc.days.join("  ·  ")],
-    ["Favourable numbers", lc.numbers.join("  ·  ")],
+    ["Favorable days", lc.days.join("  ·  ")],
+    ["Favorable numbers", lc.numbers.join("  ·  ")],
   ];
   codeRows.forEach(([label, val]) => {
     kit.font(kit.FONT.ui, "bold", 5.8, kit.C.GOLD_DEEP, 0.8);
     kit.doc.text(label.toUpperCase(), kit.M + 4, kit.y + 3);
     kit.font(kit.FONT.body, "normal", 10, kit.C.INK, 0);
-    kit.doc.text(val, kit.M + 44, kit.y + 3);
+    kit.doc.text(val, kit.M + 58, kit.y + 3);
     kit.y += 4.6;
   });
   kit.y = top + 40 + 5;
@@ -886,17 +949,17 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
   kit.eyebrow(`Expression ${profile.expression} · your secondary code`, kit.C.PURPLE);
   kit.y += 1.6;
   kit.para(
-    `Where the primary code describes the environment you thrive in, the secondary code describes how you present. Yours adds ${lcExpr.colors.join(", ")} to the palette, ${lcExpr.crystal} to the stone set, and ${lcExpr.days.join(" and ")} as the days your expression is most fluent. Where the two codes disagree, treat the primary as the foundation and the secondary as the accent.`,
+    profile.lifePath === profile.expression ? "Your Expression is the same number as your Life Path, so there is no second set to add: one palette, one stone, and one pair of days." : `The second code belongs to how you present yourself. Yours adds ${lcExpr.colors.join(", ")} to the palette, ${lcExpr.crystal} to the stone set, and ${lcExpr.days.join(" and ")} as its days. Where the two codes differ, treat the first as the foundation and the second as the accent.`,
     10,
   );
   kit.y += 4;
 
-  kit.eyebrow("How to actually use this", kit.C.GOLD_DEEP);
+  kit.eyebrow("How to use this, if you like it", kit.C.GOLD_DEEP);
   kit.y += 1.6;
   [
-    "Wear or work near your primary colours on days that require a difficult conversation.",
-    "Put your favourable numbers in places you look at before deciding — a desk, a notebook cover, a password you type daily.",
-    "Use your favourable days for initiating and your unfavourable days for completing.",
+    "Wear or work near your primary colors on days that require a difficult conversation.",
+    "Put one of your numbers where you will see it before you decide something: on a desk, or on a notebook cover.",
+    "Use your favorable days for starting things, and the other days for finishing them.",
     "Keep the crystal on your desk rather than in a drawer. Its only job is to be a reminder that you chose a direction.",
   ].forEach((t) => {
     kit.ensure(10);
@@ -904,12 +967,14 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
     kit.para(t, 9.8, kit.C.INK_SOFT, "normal", 5.4, 1.4);
     kit.y += 0.8;
   });
+  kit.y += 4;
+  writeIn(kit, "The one symbol I will keep in sight", 2, "Which one, where will I put it, and what should it remind me of?");
   kit.footer();
 
   // ---- affirmations + ritual calendar ------------------------------------
-  kit.newPage("cream", "Premium · Personal Codes");
+  kit.newPage("cream", "Part Two · Personal Codes");
   kit.fullPageTitle(
-    "Premium Section Six",
+    "Section Six",
     "Affirmations And The Ritual Calendar",
     "One sentence per number, written to be said out loud without embarrassment.",
   );
@@ -924,10 +989,17 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
     ["Personal Year", profile.personalYear],
   ].filter(([, n]) => affirmations[n as number]) as [string, number][];
 
+  // one sentence per number, even when two of the six numbers are the same
+  const affGroups: [string, number][] = [];
   affKeys.forEach(([label, num]) => {
+    const g = affGroups.find(([, n]) => n === num);
+    if (g) g[0] += ` · ${label}`;
+    else affGroups.push([label, num]);
+  });
+  affGroups.forEach(([label, num]) => {
     kit.ensure(18);
     kit.font(kit.FONT.ui, "bold", 5.8, kit.C.GOLD_DEEP, 0.85);
-    kit.doc.text(`${label.toUpperCase()} ${num}`, kit.M, kit.y);
+    kit.doc.text(`${num} · ${label.toUpperCase()}`, kit.M, kit.y);
     kit.y += 4.6;
     kit.font(kit.FONT.body, "italic", 11, kit.C.INK, 0);
     (kit.doc.splitTextToSize(`"${affirmations[num]}"`, kit.CW - 4) as string[]).forEach((ln, i) =>
@@ -940,7 +1012,7 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
   kit.eyebrow("The ritual calendar", kit.C.GOLD_DEEP);
   kit.y += 1.6;
   kit.para(
-    "Attach one practice to one recurring moment. A ritual that has no fixed trigger will not survive a busy month, and a ritual that does not survive a busy month is decoration.",
+    "Attach one practice to one moment that already comes around by itself. That way you do not have to remember it.",
     9.9,
     kit.C.INK_SOFT,
   );
@@ -948,7 +1020,7 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
 
   const ritualRows: [string, string][] = [
     ["Weekly — the audit", "Every Sunday, answer one prompt from the Growth Prompts section in writing."],
-    ["Monthly — the theme", "On the 1st, read your personal month focus and choose the single behaviour it implies."],
+    ["Monthly — the theme", "On the 1st, read your personal month focus and choose one small action that fits it."],
     ["Quarterly — the review", "Every 90 days, run the review protocol at the back of this workbook."],
     ["Annually — the reset", "On your birthday, re-read the Personal Year page and set the year's one theme."],
   ];
@@ -957,15 +1029,16 @@ export function premiumLuckyCodes(kit: PdfKit, profile: NumerologyProfile, name:
     const rTop = kit.y;
     kit.font(kit.FONT.ui, "bold", 5.9, kit.C.PURPLE, 0.85);
     kit.font(kit.FONT.body, "normal", 9.7, kit.C.INK_SOFT, 0);
-    const lines = kit.doc.splitTextToSize(body, kit.CW - 46) as string[];
-    const ht = Math.max(16, 5.6 + lines.length * (9.7 * kit.PT2MM * 1.42) + 3);
+    const lines = kit.doc.splitTextToSize(body, kit.CW - 66) as string[];
+    const ht = Math.max(13.6, 5.6 + lines.length * (9.7 * kit.PT2MM * 1.42) + 3);
     kit.box(kit.M, rTop, kit.CW, ht, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
     kit.font(kit.FONT.ui, "bold", 5.9, kit.C.PURPLE, 0.85);
     kit.doc.text(label.toUpperCase(), kit.M + 4, rTop + 5.6);
     kit.font(kit.FONT.body, "normal", 9.7, kit.C.INK_SOFT, 0);
-    lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 46, rTop + 5.6 + i * (9.7 * kit.PT2MM * 1.42)));
+    lines.forEach((ln, i) => kit.doc.text(ln, kit.M + 62, rTop + 5.6 + i * (9.7 * kit.PT2MM * 1.42)));
     kit.y = rTop + ht + 3.4;
   });
+  kit.notes("My own sentence", "Not from a number. A sentence of mine that I would like to hear more often.");
   kit.footer();
 }
 
@@ -981,14 +1054,14 @@ export function premiumLifePhaseMap(kit: PdfKit, profile: NumerologyProfile, nam
 
   sectionPage(
     kit,
-    "Premium · Life Phase Map",
-    "Premium Section Seven",
+    "Part Two · Life Phase Map",
+    "Section Seven",
     "The Life Phase Map",
-    "Four pinnacles and four challenges, each with an age range. These are the longest arcs in your chart, and the ones people are least prepared for.",
+    "Four pinnacles and four challenges, each with an age range. These are the longest periods in your chart.",
   );
 
   kit.para(
-    "A pinnacle is not a guarantee of good fortune. It is a description of the assignment. Some pinnacles arrive as opportunity and some arrive as obligation, and the same number can produce either depending on how deliberately you meet it. A challenge is not bad luck either — it is the specific skill you were not issued at birth and have to build yourself.",
+    "A pinnacle is not a guarantee of good fortune; it is a theme for a long stretch of life. A challenge is not bad luck either. Tradition reads it as a skill you have to build yourself. The ages come from your Life Path and are the same for everyone who shares it.",
     10.4,
   );
   kit.y += 5;
@@ -1018,18 +1091,20 @@ export function premiumLifePhaseMap(kit: PdfKit, profile: NumerologyProfile, nam
     kit.font(kit.FONT.ui, "bold", 5.7, kit.C.ROSE, 0.85);
     kit.doc.text(`CHALLENGE ${i + 1}`, kit.M, kit.y);
     kit.font(kit.FONT.body, "normal", 9.8, kit.C.INK_SOFT, 0);
-    kit.doc.text(`${c} — ${r ? r.lesson : "see the challenge pages that follow"}`, kit.M + 22, kit.y);
+    kit.doc.text(`${c} — ${r ? r.lesson : "see the challenge pages that follow"}`, kit.M + 31, kit.y);
     kit.y += 7;
   });
+  kit.notes("Where I am on this map today", "Which phase am I in by age, and does it feel that way?");
   kit.footer();
 
   // ---- one page per pinnacle ---------------------------------------------
   pins.forEach((p, i) => {
     const r = pinnacleReadings[p.number];
     if (!r) return;
-    kit.newPage("cream", "Premium · Life Phase Map");
+    const first = pins.findIndex((q) => q.number === p.number);
+    kit.newPage("cream", "Part Two · Life Phase Map");
     const range = p.ageEnd === null ? `Age ${p.ageStart} onward` : `Age ${p.ageStart} to ${p.ageEnd}`;
-    kit.fullPageTitle(`Pinnacle ${i + 1} · ${range}`, `${r.theme}`, `Pinnacle number ${p.number}`);
+    kit.fullPageTitle(`Pinnacle ${i + 1} · ${range}`, first < i ? `${r.theme}, Again` : r.theme, first < i ? `Pinnacle number ${p.number}, the same as Pinnacle ${first + 1}.` : `Pinnacle number ${p.number}. ${p.ageStart === 0 ? "The first and longest of the four." : p.ageEnd === null ? "The last of the four, with no end date." : "Nine years."}`);
     kit.y += 3;
 
     kit.ensure(34);
@@ -1046,13 +1121,24 @@ export function premiumLifePhaseMap(kit: PdfKit, profile: NumerologyProfile, nam
     );
     kit.y = top + 28 + 6;
 
+    if (first < i) {
+      // the same number returns: point back instead of printing the page twice
+      kit.para(`The same number returns, so the opportunity, the risk, and the signs are the ones on the page for Pinnacle ${first + 1}. What has changed is you: your age, your responsibilities, and what you already know about this theme. Use this page to compare.`, 10.2);
+      kit.y += 5;
+      writeIn(kit, "What the first time taught me, or is teaching me", 5);
+      writeIn(kit, "What I would do differently this time", 5);
+      writeIn(kit, "One thing I would like to finish in this phase", 3);
+      writeIn(kit, "Who I could ask for help", 3);
+      kit.footer();
+      return;
+    }
     pairRow(kit, ["The opportunity", r.opportunity], ["The risk", r.risk], kit.C.GOLD_DEEP);
     pairRow(kit, ["Signs you are on track", r.onTrack], ["Signs you are off course", r.offCourse], kit.C.PURPLE);
     callout(kit, "The question for this phase", r.question, kit.C.PURPLE);
 
     kit.y += 1;
-    writeIn(kit, "What I will build in this phase", 3, "Name one deliverable, not one intention.");
-    writeIn(kit, "Who I will need", 2, "Nobody builds a pinnacle alone, even when the number says independence.");
+    writeIn(kit, "What this phase is about for me", 5, "If it is behind you, write what it taught you. If it is ahead, write what you hope for.");
+    writeIn(kit, "Who belongs in this chapter", 4, "The people you built things with, or would like to build things with.");
     kit.footer();
   });
 
@@ -1060,11 +1146,11 @@ export function premiumLifePhaseMap(kit: PdfKit, profile: NumerologyProfile, nam
   for (let chunk = 0; chunk < 2; chunk++) {
     const slice = chs.slice(chunk * 2, chunk * 2 + 2);
     if (slice.length === 0) break;
-    kit.newPage("cream", "Premium · Life Phase Map");
+    kit.newPage("cream", "Part Two · Life Phase Map");
     kit.fullPageTitle(
       `Challenges ${chunk * 2 + 1}–${chunk * 2 + slice.length}`,
       chunk === 0 ? "The First Two Challenges" : "The Second Two Challenges",
-      "A challenge is the skill you have to build rather than the talent you were given.",
+      chunk === 0 ? "A challenge is read as the skill you have to build, not the talent you were given." : "The same idea, applied to the later stretches of the road.",
     );
     kit.y += 3;
 
@@ -1076,9 +1162,20 @@ export function premiumLifePhaseMap(kit: PdfKit, profile: NumerologyProfile, nam
       kit.y += 1.6;
       kit.para(r.lesson, 10.4, kit.C.INK, "italic", 0, 1.42);
       kit.y += 4;
+      const at = chunk * 2 + idx;
+      const seen = chs.indexOf(c);
+      if (seen < at) {
+        kit.para(`This is the same number as Challenge ${seen + 1}, so the work, the trap, and the practice are the ones described there. A number that returns is read as the lesson to take your time with.`, 10.2);
+        kit.y += 4;
+        writeIn(kit, "What is different about it this time", 4);
+        writeIn(kit, "One situation where I could practice it", 3);
+        kit.y += 2;
+        return;
+      }
 
       pairRow(kit, ["The work", r.work], ["The trap", r.trap], kit.C.ROSE);
       callout(kit, "The practice", r.practice, kit.C.PURPLE);
+      writeIn(kit, "My notes", 3);
       if (idx === 0) kit.y += 2;
     });
     kit.footer();
@@ -1092,14 +1189,14 @@ export function premiumLifePhaseMap(kit: PdfKit, profile: NumerologyProfile, nam
 export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, name: string) {
   sectionPage(
     kit,
-    "Premium · Growth Prompts",
-    "Premium Section Eight",
-    "Growth Acceleration Prompts",
-    "Thirty-five questions across seven domains. Answer one per week for a year, or work through a domain at a time.",
+    "Part Two · Growth Prompts",
+    "Section Eight",
+    "Growth Prompts",
+    "Thirty-five questions in seven areas of life. Answer one a week, or work through one area at a time.",
   );
 
   kit.para(
-    "A prompt only works if it is uncomfortable enough to slow you down and specific enough to answer in writing. Everything below is written to that standard. If a question feels easy, you have probably answered the polite version of it rather than the real one.",
+    "A good question slows you down a little and can be answered in writing. If one of these feels very easy, you may have answered the polite version of it. Try once more.",
     10.4,
   );
   kit.y += 4;
@@ -1107,27 +1204,42 @@ export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, na
   kit.eyebrow("How to use these", kit.C.GOLD_DEEP);
   kit.y += 1.6;
   [
-    "One question per week, in writing, for at least ten minutes. Speaking the answer does not count.",
+    "One question a week, in writing, for about ten minutes.",
     "Do not skip a question because you already know the answer. Write the answer anyway.",
-    "Revisit a domain every quarter and compare your answers. The change is the data.",
+    "Come back to one area every few months and compare your answers.",
   ].forEach((t) => {
     kit.ensure(10);
     kit.bullet(kit.M + 1.4, kit.y - 1.2);
     kit.para(t, 9.8, kit.C.INK_SOFT, "normal", 5.4, 1.4);
     kit.y += 0.8;
   });
+  kit.y += 6;
+  kit.eyebrow("My progress", kit.C.GOLD_DEEP);
+  kit.y += 1.6;
+  kit.para("Tick a circle for every question you have answered in writing.", 9.8, kit.C.INK_FAINT, "italic");
+  kit.y += 4;
+  growthPrompts.forEach((d, i) => {
+    const top = kit.y;
+    kit.box(kit.M, top, kit.CW, 13.6, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
+    kit.font(kit.FONT.display, "bold", 11, kit.C.INK, 0.3);
+    kit.doc.text(d.domain, kit.M + 5, top + 8.4);
+    d.prompts.forEach((_, k) => {
+      const cx = kit.M + kit.CW - 60 + k * 12;
+      kit.doc.setDrawColor(kit.C.GOLD_DEEP[0], kit.C.GOLD_DEEP[1], kit.C.GOLD_DEEP[2]);
+      kit.doc.setLineWidth(0.35);
+      kit.doc.circle(cx, top + 6.8, 3.6, "S");
+      kit.font(kit.FONT.ui, "normal", 6, kit.C.INK_FAINT, 0);
+      kit.textAt(String(i * 5 + k + 1), cx, top + 7.6, "center");
+    });
+    kit.y = top + 16;
+  });
   kit.footer();
 
   const groups: number[][] = [[0, 1], [2, 3], [4, 5], [6]];
-  const titles = [
-    "Identity, And Work And Craft",
-    "Money, And Love And Connection",
-    "Body, Boundaries And Voice",
-    "Legacy And Direction",
-  ];
+  const titles = ["Identity, Work & Craft", "Money, Love & Connection", "Energy, Boundaries & Voice", "Legacy & Direction"];
 
   groups.forEach((group, gi) => {
-    kit.newPage("cream", "Premium · Growth Prompts");
+    kit.newPage("cream", "Part Two · Growth Prompts");
     kit.fullPageTitle(`Prompts · Set ${gi + 1} of 4`, titles[gi], "Write the answer, not the intention to answer.");
     kit.y += 3;
 
@@ -1136,16 +1248,16 @@ export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, na
       if (!d) return;
       kit.ensure(26);
       kit.eyebrow(d.domain, kit.C.GOLD_DEEP);
-      kit.y += 1.6;
+      kit.y += 2.6;
       d.prompts.forEach((p, i) => {
         kit.ensure(20);
-        kit.medal(String(i + 1), kit.M + 3.2, kit.y + 1.8, 2.9);
+        kit.medal(String(i + 1), kit.M + 3.2, kit.y - 0.6, 2.9);
         kit.font(kit.FONT.body, "normal", 9.9, kit.C.INK, 0);
         const lines = kit.doc.splitTextToSize(p, kit.CW - 9) as string[];
         lines.forEach((ln, k) => kit.doc.text(ln, kit.M + 8.8, kit.y + k * (9.9 * kit.PT2MM * 1.42)));
         kit.y += lines.length * (9.9 * kit.PT2MM * 1.42) + 1;
-        kit.writeLines(1, 8.8, 7, kit.CW - 8.8);
-        kit.y += 2.4;
+        kit.writeLines(group.length === 1 ? 4 : 1, 8.8, group.length === 1 ? 7.8 : 7, kit.CW - 8.8);
+        kit.y += group.length === 1 ? 5 : 2.4;
       });
       kit.y += 2.4;
     });
@@ -1153,7 +1265,7 @@ export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, na
   });
 
   // ---- space for your own -------------------------------------------------
-  kit.newPage("cream", "Premium · Growth Prompts");
+  kit.newPage("cream", "Part Two · Growth Prompts");
   kit.fullPageTitle(
     "Prompts · Your Own",
     "The Questions You Would Not Write Down",
@@ -1161,7 +1273,7 @@ export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, na
   );
   kit.y += 4;
   kit.para(
-    "Write five questions you would not want to answer in front of the people who know you best. Then answer the one that made you pause.",
+    "Write up to five questions you would not want to answer in front of the people who know you best. Then answer the one that made you pause.",
     10.2,
   );
   kit.y += 5;
@@ -1176,7 +1288,7 @@ export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, na
   kit.eyebrow("Now answer the one that made you pause", kit.C.GOLD_DEEP);
   kit.y += 1.6;
   kit.para(
-    "Not the most flattering one, and not the easiest. The one that produced a small physical reaction when you wrote it down. That reaction is the useful part.",
+    "Not the most flattering one, and not the easiest: the one you nearly left out.",
     9.9,
     kit.C.INK_SOFT,
     "normal",
@@ -1190,7 +1302,7 @@ export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, na
   callout(
     kit,
     "If you only do one thing",
-    "Work through the thirty-five prompts at one per week for a year, in writing. Everything else in this workbook is a framework for that single habit — the habit is the product.",
+    "Answer the thirty-five questions, one a week, in writing. That takes about eight months. Everything else in this workbook supports that one habit.",
     kit.C.PURPLE,
   );
   kit.footer();
@@ -1201,18 +1313,18 @@ export function premiumGrowthPrompts(kit: PdfKit, profile: NumerologyProfile, na
 // ---------------------------------------------------------------------------
 
 const PERSONAL_YEAR_DEEP: Record<number, { title: string; purpose: string; warning: string; build: string }> = {
-  1: { title: "The Year of Initiation", purpose: "This is the first year of a nine-year wave and the only year where starting costs nothing extra. Whatever you plant now sets the ceiling for the next eight years.", warning: "Waiting for conditions to improve. In a 1 year, conditions are the best they will be for a decade — the risk is hesitation, not error.", build: "One new commitment that you intend to still be running in three years." },
-  2: { title: "The Year of Patience", purpose: "Everything planted last year is underground. This year rewards relationships, timing and quiet persistence rather than visible effort.", warning: "Reading the lack of visible progress as failure and abandoning something that is actually growing.", build: "One relationship and one habit, tended deliberately rather than urgently." },
-  3: { title: "The Year of Expression", purpose: "The year the work becomes visible. Communication, publishing, and being seen produce disproportionate returns.", warning: "Scattering across too many channels and finishing nothing. Visibility without a focus is noise.", build: "One body of work, published consistently, under one name." },
-  4: { title: "The Year of Foundation", purpose: "A consolidation year. Systems, structure, and the unglamorous work that makes the next five years possible.", warning: "Confusing rigidity with discipline and refusing to adapt when conditions change.", build: "One system that removes you as the bottleneck." },
-  5: { title: "The Year of Change", purpose: "Movement, expansion, and the disruption that clears space. Opportunities arrive that were not available last year.", warning: "Changing everything at once. In a 5 year the temptation is to burn it all down and call it freedom.", build: "One deliberate change, fully completed, rather than five started." },
-  6: { title: "The Year of Responsibility", purpose: "Family, home, service and commitment. The year where the personal life demands to be taken as seriously as the professional one.", warning: "Becoming indispensable to everybody and calling it love.", build: "One commitment that includes your own needs in the terms." },
-  7: { title: "The Year of Depth", purpose: "The inward year. Study, mastery and the kind of understanding that cannot be rushed. Income often dips here, and that is normal.", warning: "Disappearing so completely that the people who matter stop being able to reach you.", build: "One genuine expertise, deepened rather than broadened." },
-  8: { title: "The Year of Harvest", purpose: "The payoff year. Money, power, ownership and recognition for work done in the previous seven years.", warning: "Measuring everything and valuing only what can be measured.", build: "One negotiation for ownership rather than income." },
-  9: { title: "The Year of Completion", purpose: "The final year of the wave. Release, closure and the clearing that makes the next cycle possible.", warning: "Clinging to what is finished because it is familiar.", build: "One major ending, completed properly rather than allowed to fade." },
-  11: { title: "The Year of Illumination", purpose: "An intensified 2 year. Sensitivity, vision and creative reach are heightened, and so is anxiety.", warning: "Living inside the insight and never landing it in the physical world.", build: "One vision, given a deadline and a witness." },
-  22: { title: "The Year of the Great Work", purpose: "An intensified 4 year. Capacity for building at genuine scale is unusually high.", warning: "Carrying the entire structure alone.", build: "One team, assembled before it is strictly needed." },
-  33: { title: "The Year of Teaching", purpose: "An intensified 6 year. Service, community and leading through care.", warning: "Serving until there is nothing left to serve from.", build: "One container that refills you as it serves others." },
+  1: { title: "The Year of Initiation", purpose: "The first step of the nine-year cycle. Tradition reads it as a time to begin: to choose a direction, and to take the first visible step.", warning: "Waiting for perfect conditions, or starting so many things that none of them gets a fair chance.", build: "One new commitment that you would still like to be keeping in three years." },
+  2: { title: "The Year of Patience", purpose: "The quiet step after the start. Tradition reads it as a time for relationships, timing, and steady attention rather than visible effort.", warning: "Reading a slow month as a failure, and dropping something before you know what it is.", build: "One relationship and one habit, looked after without hurry." },
+  3: { title: "The Year of Expression", purpose: "The sociable step. Tradition reads it as a time to make things, to speak, and to let other people see what you are working on.", warning: "Scattering your attention, and finishing nothing.", build: "One body of work, shown to people regularly, under your own name." },
+  4: { title: "The Year of Foundation", purpose: "The practical step. Tradition reads it as a time for order: routines, plans, repairs, and the unglamorous work that is easy to postpone.", warning: "Confusing rigidity with discipline, and refusing to adapt when conditions change.", build: "One system that saves you from doing the same thing twice." },
+  5: { title: "The Year of Change", purpose: "The middle of the cycle. Tradition reads it as a time for movement and for trying another way of doing familiar things.", warning: "Changing everything at once and calling it freedom.", build: "One deliberate change, completed, rather than five that were started." },
+  6: { title: "The Year of Responsibility", purpose: "The family step. Tradition reads it as a time for home, care, and the promises you have made to other people.", warning: "Becoming indispensable to everybody and calling it love.", build: "One commitment that has your own needs written into it." },
+  7: { title: "The Year of Depth", purpose: "The inward step. Tradition reads it as a time for study, reflection, and understanding things slowly.", warning: "Disappearing so completely that the people who matter cannot reach you.", build: "One subject, learned more deeply than you need to." },
+  8: { title: "The Year of Authority", purpose: "The step of results. Tradition reads it as a time for responsibility, practical decisions, and asking what your work is worth.", warning: "Measuring everything, and valuing only what can be measured.", build: "One honest conversation about responsibility, money, or ownership." },
+  9: { title: "The Year of Completion", purpose: "The last step of the cycle. Tradition reads it as a time for finishing, sorting, and letting go.", warning: "Holding on to what is finished because it is familiar.", build: "One ending, done properly rather than allowed to fade." },
+  11: { title: "The Year of Inspiration", purpose: "A 2 year in a higher key. Tradition reads it as a time of sensitivity, ideas, and strong impressions.", warning: "Living inside the idea and never bringing it into an ordinary week.", build: "One idea, given a deadline and a witness." },
+  22: { title: "The Year of the Great Work", purpose: "A 4 year on a larger scale. Tradition reads it as a time for building something useful that needs more than one pair of hands.", warning: "Carrying the whole structure alone.", build: "One small team, or one good partner, found before you strictly need them." },
+  33: { title: "The Year of Teaching", purpose: "A 6 year with a wider circle. Tradition reads it as a time for service, community, and leading through care.", warning: "Giving until there is nothing left to give from.", build: "One way of helping that also gives something back to you." },
 };
 
 export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, name: string) {
@@ -1221,10 +1333,10 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
 
   sectionPage(
     kit,
-    "Premium · Annual Forecast",
-    "Premium Section Nine",
+    "Part Two · Annual Forecast",
+    "Section Nine",
     `Your Personal Year ${profile.personalYear} In Depth`,
-    `${year} is not a neutral year for you. It has a specific assignment, and the assignment changes every twelve months.`,
+    `In the nine-year cycle, ${year} is a ${profile.personalYear} year for you. This is how tradition reads it, and how you could use it.`,
   );
 
   kit.ensure(52);
@@ -1243,13 +1355,13 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
   kit.y = top + 46 + 6;
 
   labelled(kit, "What to watch for", py.warning, kit.C.ROSE);
-  callout(kit, "What to build this year", py.build, kit.C.PURPLE);
+  callout(kit, "Something to work on this year", py.build, kit.C.PURPLE);
 
   kit.y += 2;
   kit.eyebrow("Where you are in the nine-year wave", kit.C.GOLD_DEEP);
   kit.y += 1.8;
   kit.para(
-    "The nine-year cycle is not a metaphor for progress — it is a description of sequence. Each year's work only produces its result if the previous year's work was done. A 1 year that was spent hesitating produces a thin 8 year eight years later, because there was nothing to harvest.",
+    "The cycle is a story in nine steps: begin, wait, show, build, change, care, reflect, decide, finish. You do not have to believe in it to use it. It is a good reason to ask, once a year, what the next step is.",
     9.9,
     kit.C.INK_SOFT,
   );
@@ -1267,37 +1379,44 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
     kit.font(kit.FONT.display, "bold", 11, active ? kit.C.INK : kit.C.INK_FAINT, 0);
     kit.textAt(String(w), x + colW / 2, wTop + 9, "center");
     kit.font(kit.FONT.ui, "bold", 4.6, active ? kit.C.INK : kit.C.INK_FAINT, 0.4);
-    kit.textAt(active ? String(year) : "", x + colW / 2, wTop + 14.4, "center");
+    kit.textAt(["BEGIN", "WAIT", "SHOW", "BUILD", "CHANGE", "CARE", "REFLECT", "DECIDE", "FINISH"][i], x + colW / 2, wTop + 14, "center");
+    kit.textAt(active ? String(year) : "", x + colW / 2, wTop + 18.4, "center");
   });
   kit.y = wTop + 22 + 6;
   kit.para(
-    `${year} is position ${norm} of 9. ${norm < 5 ? "You are still in the building half of the wave, which means effort compounds rather than pays out." : "You are in the harvesting half of the wave, which means the results arriving now were earned two to four years ago."}`,
+    `For you, ${year} is step ${norm} of 9${norm !== profile.personalYear ? ` (an ${profile.personalYear} year stands on step ${norm})` : ""}. ${norm < 5 ? "The first half of the story is about beginning and building." : norm === 5 ? "This is the turning point in the middle of the story." : "The second half of the story is about caring for, understanding, and finishing what was begun."}`,
     9.8,
     kit.C.INK_FAINT,
     "italic",
   );
+  kit.y += 5;
+  writeIn(kit, `What I would like ${year} to be about`, 4, "One or two sentences. You can come back and change them.");
   kit.footer();
 
   // ---- four months per page, with real detail -----------------------------
   for (let q = 0; q < 3; q++) {
     const slice = profile.forecast.slice(q * 4, q * 4 + 4);
     if (slice.length === 0) break;
-    kit.newPage("cream", "Premium · Annual Forecast");
+    kit.newPage("cream", "Part Two · Annual Forecast");
     kit.fullPageTitle(
-      `Months ${q * 4 + 1}–${q * 4 + slice.length} Ahead`,
-      "The Month-By-Month Deep Dive",
-      "Each month below carries its own number, theme, and a specific instruction.",
+      `Months ${q * 4 + 1}–${q * 4 + slice.length} of 12`,
+      `${MONTH_NAMES[slice[0].month - 1]}${slice[0].year !== slice[slice.length - 1].year ? ` ${slice[0].year}` : ""} To ${MONTH_NAMES[slice[slice.length - 1].month - 1]} ${slice[slice.length - 1].year}`,
+      ["A theme, one thing to do, and one thing to avoid for each month. The lines are for your own plan.", "Write your own plan first, then read the theme. The number is only a starting point.", "By now you can compare: which themes fitted your year, and which did not?"][q],
     );
     kit.y += 3;
 
-    slice.forEach(({ number: m, month, year: monthYear }) => {
-      const focus = kit.monthlyFocus[m];
+    slice.forEach(({ number: m, month, year: monthYear }, si) => {
+      const base = kit.monthlyFocus[m];
+      // a number that returns gets its second instruction instead of the same text again
+      const earlier = profile.forecast.slice(0, q * 4 + si).filter((f) => f.number === m);
+      const focus = earlier.length ? { ...base, do: base.ritual } : base;
+      const back = earlier.length ? `${MONTH_NAMES[earlier[0].month - 1]}, which had the same number. What did you write there?` : "";
       const label = `${MONTH_NAMES[month - 1]} ${monthYear}`;
       kit.ensure(52);
       const top2 = kit.y;
       kit.font(kit.FONT.body, "normal", 9.4, kit.C.INK_SOFT, 0);
       const doLines = kit.doc.splitTextToSize(focus.do, kit.CW - 60) as string[];
-      const ht = Math.max(30, 22 + doLines.length * (9.4 * kit.PT2MM * 1.4));
+      const ht = 42 + doLines.length * (9.4 * kit.PT2MM * 1.4);
       kit.box(kit.M, top2, kit.CW, ht, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
       kit.medal(String(m), kit.M + 10, top2 + 12, 6.6);
       kit.font(kit.FONT.ui, "bold", 5.6, kit.C.GOLD_DEEP, 0.85);
@@ -1308,11 +1427,17 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
       doLines.forEach((ln, k) => kit.doc.text(ln, kit.M + 20, top2 + 17.4 + k * (9.4 * kit.PT2MM * 1.4)));
       const yy = top2 + 17.4 + doLines.length * (9.4 * kit.PT2MM * 1.4) + 2;
       kit.font(kit.FONT.ui, "bold", 5.2, kit.C.ROSE, 0.7);
-      kit.doc.text("AVOID", kit.M + 20, yy);
+      kit.doc.text(back ? "COMPARE" : "AVOID", kit.M + 20, yy);
       kit.font(kit.FONT.body, "normal", 8.8, kit.C.INK_SOFT, 0);
-      (kit.doc.splitTextToSize(focus.avoid, kit.CW - 34) as string[]).forEach((ln, k) =>
-        kit.doc.text(ln, kit.M + 32, yy + k * (8.8 * kit.PT2MM * 1.36)),
+      (kit.doc.splitTextToSize(back || focus.avoid, kit.CW - 42) as string[]).forEach((ln, k) =>
+        kit.doc.text(ln, kit.M + 37, yy + k * (8.8 * kit.PT2MM * 1.36)),
       );
+      kit.font(kit.FONT.ui, "bold", 5.2, kit.C.GOLD_DEEP, 0.7);
+      kit.doc.text("MY PLAN", kit.M + 20, yy + 8.6);
+      kit.doc.setDrawColor(kit.C.RULE[0], kit.C.RULE[1], kit.C.RULE[2]);
+      kit.doc.setLineWidth(0.2);
+      kit.doc.line(kit.M + 37, yy + 9.2, kit.M + kit.CW - 5, yy + 9.2);
+      kit.doc.line(kit.M + 20, yy + 16.6, kit.M + kit.CW - 5, yy + 16.6);
       kit.y = top2 + ht + 4;
     });
     kit.footer();
@@ -1329,20 +1454,20 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
 
   sectionPage(
     kit,
-    "Premium · Operating System",
-    "Premium Section Ten",
+    "Part Two · Operating System",
+    "Section Ten",
     "Your Personal Operating System",
-    "One page you can actually keep in front of you. Everything above, compressed into decisions.",
+    "One page to keep in front of you: a few principles, a few rules for decisions, and one pattern to watch.",
   );
 
   kit.para(
-    "A workbook is useless if it lives on a shelf. This section reduces the previous thirty pages into something you can read in ninety seconds on a difficult morning — decision rules, red lines, and a rhythm.",
+    "This page is the short version, for a difficult morning. The two pages after it turn it into a rhythm for the next three months.",
     10.4,
   );
   kit.y += 5;
 
   kit.eyebrow("Your five operating principles", kit.C.GOLD_DEEP);
-  kit.y += 1.8;
+  kit.y += 3;
   const principles = [...lp];
   if (principles.length < 5) {
     principles.push(
@@ -1352,19 +1477,19 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
   }
   principles.slice(0, 5).forEach((p, i) => {
     kit.ensure(16);
-    kit.medal(String(i + 1), kit.M + 3.4, kit.y + 2, 3.2);
+    kit.medal(String(i + 1), kit.M + 3.4, kit.y - 0.6, 3.2);
     kit.para(p, 10.6, kit.C.INK, "normal", 9.4, 1.4);
-    kit.y += 3;
+    kit.y += 5.2;
   });
   kit.y += 2;
 
-  kit.eyebrow("Your decision filter", kit.C.PURPLE);
+  kit.eyebrow("Your decision rules", kit.C.PURPLE);
   kit.y += 1.8;
   const decisions: [string, string][] = [
-    ["If it requires me to abandon my design", "Decline. It will cost more than it pays."],
-    ["If it is aligned but the timing is wrong", "Wait, and say when you will revisit it."],
-    ["If it is aligned and the timing is right", `Say yes within 48 hours. Life Path ${profile.lifePath} rarely regrets a decisive yes.`],
-    ["If I cannot tell whether it is aligned", "It is not. Clarity is not a luxury for your number."],
+    ["If it goes against what I value", "Decline, politely and early."],
+    ["If it fits, but the timing is wrong", "Wait, and say when you will look at it again."],
+    ["If it fits, and the timing is right", "Say yes, and put a date on the first step."],
+    ["If I cannot tell whether it fits", "Run the smallest test you can, then decide."],
   ];
   decisions.forEach(([cond, act]) => {
     kit.ensure(18);
@@ -1372,14 +1497,14 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
     kit.font(kit.FONT.body, "normal", 9.7, kit.C.INK_SOFT, 0);
     const condLines = kit.doc.splitTextToSize(cond, kit.CW / 2 - 8) as string[];
     const actLines = kit.doc.splitTextToSize(act, kit.CW / 2 - 8) as string[];
-    const ht = Math.max(16, Math.max(condLines.length, actLines.length) * (9.7 * kit.PT2MM * 1.4) + 6);
+    const ht = Math.max(10, Math.max(condLines.length, actLines.length) * (9.7 * kit.PT2MM * 1.4) + 5);
     kit.box(kit.M, top, kit.CW, ht, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
     kit.doc.setDrawColor(kit.C.RULE[0], kit.C.RULE[1], kit.C.RULE[2]);
     kit.doc.setLineWidth(0.2);
     kit.doc.line(kit.M + kit.CW / 2, top + 2, kit.M + kit.CW / 2, top + ht - 2);
-    condLines.forEach((ln, i) => kit.doc.text(ln, kit.M + 3, top + 5.4 + i * (9.7 * kit.PT2MM * 1.4)));
+    condLines.forEach((ln, i) => kit.doc.text(ln, kit.M + 3, top + 6.2 + i * (9.7 * kit.PT2MM * 1.4)));
     kit.font(kit.FONT.body, "normal", 9.7, kit.C.INK, 0);
-    actLines.forEach((ln, i) => kit.doc.text(ln, kit.M + kit.CW / 2 + 3, top + 5.4 + i * (9.7 * kit.PT2MM * 1.4)));
+    actLines.forEach((ln, i) => kit.doc.text(ln, kit.M + kit.CW / 2 + 3, top + 6.2 + i * (9.7 * kit.PT2MM * 1.4)));
     kit.y = top + ht + 3;
   });
 
@@ -1387,66 +1512,68 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
   if (sh) {
     callout(kit, "The one pattern to interrupt", `${sh.loop}: ${sh.practice}`, kit.C.ROSE);
   }
+  kit.notes("My own rule", "One rule I have learned the hard way and want to keep.");
   kit.footer();
 
   // ---- the 90-day board ---------------------------------------------------
-  kit.newPage("cream", "Premium · Operating System");
+  kit.newPage("cream", "Part Two · Operating System");
   kit.fullPageTitle(
-    "Premium Section Ten",
+    "Section Ten",
     "The Ninety-Day Execution Board",
-    "Ninety days is the shortest interval in which a new behaviour becomes evidence.",
+    "Three months is short enough to plan and long enough to see whether something changed.",
   );
   kit.y += 3;
   kit.para(
-    "Fill this in with three outcomes, not three activities. An outcome is something that will be true at the end of the quarter whether or not you feel motivated in week seven. Then break each one into the single weekly action that moves it.",
+    "Fill this in with three outcomes, not three activities. An outcome is something you could check on the last day: it is true, or it is not. Then break each one into the single weekly action that moves it.",
     10.2,
   );
   kit.y += 5;
 
   for (let i = 0; i < 3; i++) {
-    kit.ensure(46);
+    kit.ensure(60);
     const top = kit.y;
-    kit.box(kit.M, top, kit.CW, 42, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
+    kit.box(kit.M, top, kit.CW, 57, kit.C.CREAM_2, kit.C.RULE_SOFT, 1.4);
     kit.medal(String(i + 1), kit.M + 8, top + 8, 5);
     kit.font(kit.FONT.ui, "bold", 5.7, kit.C.GOLD_DEEP, 0.85);
     kit.doc.text("OUTCOME", kit.M + 16, top + 5.6);
     kit.font(kit.FONT.body, "normal", 9.6, kit.C.INK, 0);
     kit.doc.setDrawColor(kit.C.RULE[0], kit.C.RULE[1], kit.C.RULE[2]);
     kit.doc.setLineWidth(0.2);
-    kit.doc.line(kit.M + 16, top + 11, kit.M + kit.CW - 4, top + 11);
+    kit.doc.line(kit.M + 16, top + 14, kit.M + kit.CW - 4, top + 14);
     kit.font(kit.FONT.ui, "bold", 5.7, kit.C.PURPLE, 0.85);
-    kit.doc.text("THE WEEKLY ACTION THAT MOVES IT", kit.M + 16, top + 16);
-    kit.doc.line(kit.M + 16, top + 21.4, kit.M + kit.CW - 4, top + 21.4);
+    kit.doc.text("THE WEEKLY ACTION THAT MOVES IT", kit.M + 16, top + 19.6);
+    kit.doc.line(kit.M + 16, top + 27.6, kit.M + kit.CW - 4, top + 27.6);
     kit.font(kit.FONT.ui, "bold", 5.7, kit.C.GOLD_DEEP, 0.85);
-    kit.doc.text("WHAT I WILL STOP DOING TO MAKE ROOM", kit.M + 16, top + 26.4);
-    kit.doc.line(kit.M + 16, top + 31.8, kit.M + kit.CW - 4, top + 31.8);
+    kit.doc.text("WHAT I WILL STOP DOING TO MAKE ROOM", kit.M + 16, top + 33.2);
+    kit.doc.line(kit.M + 16, top + 41.2, kit.M + kit.CW - 4, top + 41.2);
     kit.font(kit.FONT.ui, "bold", 5.7, kit.C.ROSE, 0.85);
-    kit.doc.text("THE COST IF I DO NOT", kit.M + 16, top + 36.4);
-    kit.y = top + 42 + 4.4;
+    kit.doc.text("WHAT IT COSTS ME IF I DO NOT", kit.M + 16, top + 46.8);
+    kit.doc.line(kit.M + 16, top + 53.4, kit.M + kit.CW - 4, top + 53.4);
+    kit.y = top + 57 + 4.4;
   }
   kit.footer();
 
   // ---- quarterly review protocol -----------------------------------------
-  kit.newPage("cream", "Premium · Operating System");
+  kit.newPage("cream", "Part Two · Operating System");
   kit.fullPageTitle(
-    "Premium Section Ten",
+    "Section Ten",
     "The Quarterly Review Protocol",
-    "Ninety minutes, four times a year. This is the mechanism that keeps the rest of the workbook alive.",
+    "An hour or so, four times a year, to look back before you look ahead.",
   );
   kit.y += 3;
   kit.para(
-    "Do this on the same date every quarter, in the same place, with the previous quarter's answers in front of you. The ritual matters less than the comparison — reviewing the last quarter is the only way to see a pattern rather than an incident.",
+    "Do this on the same date every quarter, in the same place, with the previous quarter's answers in front of you. The comparison is the useful part: one quarter is an incident, two or three begin to show a pattern.",
     10.2,
   );
   kit.y += 5;
 
   const protocol: [string, string, number][] = [
-    ["Part one — evidence", "Read the three outcomes from the board. Which are true? Do not explain, justify, or contextualise. Write only what is factually the case.", 3],
-    ["Part two — pattern", "Which behaviour produced the result, and which behaviour only produced activity? Name the specific coping move from your shadow section if it appeared.", 3],
+    ["Part one — evidence", "Read the three outcomes from the board. Which are true? Write only what is the case, without explaining it.", 3],
+    ["Part two — pattern", "Which behavior led to the result, and which one only kept you busy? Name the specific coping move from your shadow section if it appeared.", 3],
     ["Part three — cost", "What did the quarter cost — in money, sleep, relationships, or self-respect? Be exact rather than dramatic.", 2],
-    ["Part four — keep", "What worked well enough to keep exactly as it is? Most people skip this and rebuild what was already fine.", 2],
+    ["Part four — keep", "What worked well enough to keep exactly as it is? This is easy to skip.", 2],
     ["Part five — release", "What are you carrying that is complete? Name it, and name the date you will close it.", 2],
-    ["Part six — the next theme", "One sentence. It should name a behaviour, not a feeling. Write it where you will see it daily.", 2],
+    ["Part six — the next theme", "One sentence. Name something you will do, not something you want to feel. Write it where you will see it daily.", 2],
   ];
   protocol.forEach(([label, body, lines], i) => {
     kit.ensure(30);
@@ -1458,7 +1585,7 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
     kit.y += 3.4;
     if (i === 2) {
       kit.footer();
-      kit.newPage("cream", "Premium · Operating System");
+      kit.newPage("cream", "Part Two · Operating System");
     }
   });
 
@@ -1467,7 +1594,7 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
   kit.eyebrow("The annual reset", kit.C.GOLD_DEEP);
   kit.y += 1.6;
   kit.para(
-    "Once a year — your birthday is the natural anchor — re-read the Personal Year page and set a single theme for the year ahead. It is the only review in this workbook that looks forward rather than back.",
+    "Once a year — your birthday is the natural anchor — re-read the Personal Year page and set a single theme for the year ahead. The quarterly review looks back; this one looks forward.",
     9.8,
     kit.C.INK_SOFT,
     "normal",
@@ -1475,12 +1602,12 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
     1.44,
   );
   kit.y += 3;
-  writeIn(kit, "My theme for the year ahead", 2, "One sentence. A behaviour, not a feeling.");
+  writeIn(kit, "My theme for the year ahead", 2, "One sentence: something you will do.");
   kit.y += 1;
   callout(
     kit,
     "Keeping this workbook alive",
-    "A workbook read once has the same value as a horoscope. Ninety minutes, four times a year, is the entire maintenance cost — and it is the difference between a document you own and a document you used.",
+    "Put four dates in your calendar now, three months apart, under the name of this workbook. Ten minutes with your old answers will tell you more than reading the texts again.",
     kit.C.PURPLE,
   );
   kit.footer();
@@ -1492,23 +1619,24 @@ export function premiumOperatingSystem(kit: PdfKit, profile: NumerologyProfile, 
 
 export function premiumJournals(kit: PdfKit, profile: NumerologyProfile, name: string) {
   // ---- weekly review spread ----------------------------------------------
-  for (let w = 0; w < 2; w++) {
-    kit.newPage("cream", "Premium · Printable Journals");
+  // one page: a second, identical copy would only make the book look longer
+  {
+    kit.newPage("cream", "Part Two · Printable Journals");
     kit.fullPageTitle(
-      `Printable · Weekly Review ${w + 1} of 2`,
+      "Printable · Weekly Review",
       "The Weekly Review",
-      "Ten minutes, same day each week. Photocopy this page rather than printing the whole workbook again.",
+      "Ten minutes, the same day each week. Print only this page, as often as you like.",
     );
     kit.y += 3;
 
     kit.ensure(20);
     kit.font(kit.FONT.ui, "bold", 5.7, kit.C.GOLD_DEEP, 0.85);
-    kit.doc.text("WEEK COMMENCING", kit.M, kit.y);
+    kit.doc.text("WEEK OF", kit.M, kit.y);
     kit.doc.setDrawColor(kit.C.RULE[0], kit.C.RULE[1], kit.C.RULE[2]);
     kit.doc.setLineWidth(0.2);
-    kit.doc.line(kit.M + 32, kit.y + 0.8, kit.M + 96, kit.y + 0.8);
+    kit.doc.line(kit.M + 20, kit.y + 0.8, kit.M + 96, kit.y + 0.8);
     kit.doc.text("PERSONAL MONTH", kit.M + 108, kit.y);
-    kit.doc.line(kit.M + 138, kit.y + 0.8, kit.M + 168, kit.y + 0.8);
+    kit.doc.line(kit.M + 144, kit.y + 0.8, kit.M + kit.CW, kit.y + 0.8);
     kit.y += 8;
 
     const blocks: [string, number][] = [
@@ -1543,16 +1671,16 @@ export function premiumJournals(kit: PdfKit, profile: NumerologyProfile, name: s
   }
 
   // ---- monthly tracker ---------------------------------------------------
-  kit.newPage("cream", "Premium · Printable Journals");
+  kit.newPage("cream", "Part Two · Printable Journals");
   kit.fullPageTitle(
     "Printable · Monthly Tracker",
     "The Monthly Tracker",
-    "One row per month. Twelve months on a single page makes the pattern impossible to miss.",
+    "One row per month, a few words in each. Energy from 1 to 5. Read it from top to bottom at the end.",
   );
   kit.y += 3;
 
-  const headers = ["Month", "PM", "Theme", "Energy 1-5", "Key win", "What I released"];
-  const widths = [26, 10, 32, 18, 44, 42];
+  const headers = ["Month", "No.", "Theme", "Energy", "What went well", "What I let go"];
+  const widths = [22, 12, 38, 18, 46, 42];
   kit.ensure(14);
   let hx = kit.M;
   kit.font(kit.FONT.ui, "bold", 5.6, kit.C.GOLD_DEEP, 0.8);
@@ -1577,23 +1705,25 @@ export function premiumJournals(kit: PdfKit, profile: NumerologyProfile, name: s
     x += widths[1];
     kit.font(kit.FONT.body, "normal", 8.8, kit.C.INK_SOFT, 0);
     const pmTheme = kit.monthlyFocus[Number(pm)]?.theme ?? "";
+    kit.fitText(pmTheme, kit.FONT.body, "normal", 9.4, widths[2] - 3, kit.C.INK_SOFT, 0);
     kit.doc.text(pmTheme, x + 1, kit.y);
     // ruled write-in cells
     const rx = kit.M + widths[0] + widths[1] + widths[2] + widths[3];
     kit.doc.setDrawColor(kit.C.RULE[0], kit.C.RULE[1], kit.C.RULE[2]);
     kit.doc.setLineWidth(0.2);
-    kit.doc.line(rx, kit.y + 1.2, kit.M + kit.CW, kit.y + 1.2);
-    kit.doc.line(kit.M + widths[0] + widths[1] + widths[2], kit.y + 1.2, kit.M + widths[0] + widths[1] + widths[2] + widths[3], kit.y + 1.2);
-    kit.y += 11.5;
+    kit.doc.line(rx, kit.y + 1.2, rx + widths[4] - 3, kit.y + 1.2);
+    kit.doc.line(rx + widths[4], kit.y + 1.2, kit.M + kit.CW, kit.y + 1.2);
+    kit.doc.line(rx - widths[3], kit.y + 1.2, rx - 3, kit.y + 1.2);
+    kit.y += 15;
   }
   kit.footer();
 
   // ---- yearly map --------------------------------------------------------
-  kit.newPage("cream", "Premium · Printable Journals");
+  kit.newPage("cream", "Part Two · Printable Journals");
   kit.fullPageTitle(
     "Printable · The Year At A Glance",
     "The Year At A Glance",
-    "Fill this in at the end of the year, then keep it. Five of these side by side is a life pattern.",
+    "Fill this in at the end of the year, and keep it for the next one.",
   );
   kit.y += 3;
 
@@ -1609,9 +1739,9 @@ export function premiumJournals(kit: PdfKit, profile: NumerologyProfile, name: s
 
   const yBlocks: [string, number][] = [
     ["The theme that actually defined this year", 2],
-    ["The most important thing I built", 2],
+    ["The most important thing I built or learned", 2],
     ["The most important thing I released", 2],
-    ["The lesson I paid the most for", 3],
+    ["The lesson that cost me the most", 3],
     ["What I now know about my own pattern", 3],
     ["What I am taking into next year", 2],
     ["What I am leaving behind", 2],
@@ -1627,7 +1757,7 @@ export function premiumJournals(kit: PdfKit, profile: NumerologyProfile, name: s
   callout(
     kit,
     "The five-year test",
-    "Read this page again in five years. If the answers have not changed, the workbook was decoration. If they have changed in ways you did not plan, you were paying attention.",
+    "Read this page again in five years. You will probably smile at some of it. Mark what is still true.",
     kit.C.PURPLE,
   );
   kit.footer();

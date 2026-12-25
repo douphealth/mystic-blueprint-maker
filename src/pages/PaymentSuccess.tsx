@@ -7,6 +7,7 @@ import { resolveEntitlement, loadBuyerEmail, pendingSession, type Entitlement } 
 import { PREMIUM_PAGE_COUNT } from "@/lib/editions";
 import { useNoindex } from "@/hooks/useNoindex";
 import OrderReceipt from "@/components/OrderReceipt";
+import OrderHelp from "@/components/OrderHelp";
 import LegalFooter from "@/components/LegalFooter";
 
 /**
@@ -161,11 +162,7 @@ const PaymentSuccess = () => {
               <Loader2 className="w-4 h-4 mr-2" />
               Check again
             </Button>
-            <p className="mt-4 font-ui text-sm text-muted-foreground max-w-md mx-auto">
-              Still locked after a few minutes?{" "}
-              <a href="https://mysticaldigits.com/contact-us/" className="underline underline-offset-2">Contact us</a>{" "}
-              with the email address on your Stripe receipt and we'll sort it out.
-            </p>
+            {sessionId && <OrderHelp sessionId={sessionId} />}
           </>
         ) : (
           <>

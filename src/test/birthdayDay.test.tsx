@@ -3,7 +3,7 @@ import { render } from "@testing-library/react";
 import { jsPDF } from "jspdf";
 import Reading from "../components/Reading";
 import { generateBlueprintPdf } from "../lib/blueprintPdf";
-import { birthdayInterpretations } from "../lib/interpretations";
+import { birthdayInterpretations } from "../lib/reportInterpretations";
 import { calculateFullProfile } from "../lib/numerology";
 
 /**
@@ -46,7 +46,7 @@ let widest = 0; // of the "Born on the" lines set in the heading font, in mm
 const pdfText = (day: number, tier: "free" | "premium") => {
   written = [];
   widest = 0;
-  generateBlueprintPdf(calculateFullProfile(NAME, born(day)), NAME, { tier });
+  generateBlueprintPdf(calculateFullProfile(NAME, born(day)), NAME, tier === "premium" ? { tier, birthDate: born(day) } : { tier });
   return written.join(" ");
 };
 

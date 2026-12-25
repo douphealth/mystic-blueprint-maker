@@ -130,7 +130,7 @@ const Reading = ({
                 // This name or date would fill the paid PDF with zeros: ask for it again first.
                 <PremiumDelivery autoDownload />
               ) : premiumUnlocked ? (
-                <PremiumPdfButton profile={profile} name={name} />
+                <PremiumPdfButton profile={profile} name={name} birthDate={dob} />
               ) : (
                 <PremiumPaywall email={email} onUnlocked={onPremiumUnlocked} />
               )}

@@ -1,3 +1,4 @@
+import LookInside from "@/components/LookInside";
 import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL } from "@/lib/editions";
 
 /**
@@ -42,6 +43,9 @@ const LandingDetails = () => (
         </p>
       </div>
     </div>
+
+    <h2 className="font-display text-xl text-foreground mb-4 text-center">Look inside the Premium Edition</h2>
+    <LookInside className="mb-8" />
 
     <p className="text-base leading-relaxed text-center">
       Only want your Life Path number and how it's worked out? Use the{" "}
