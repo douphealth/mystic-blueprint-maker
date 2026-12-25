@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import zlib from "zlib";
 import { generateBlueprintPdf } from "../lib/blueprintPdf";
-import { NumerologyProfile } from "../lib/numerology";
+import { calculateFullProfile, NumerologyProfile } from "../lib/numerology";
 import { FREE_PAGE_COUNT, PREMIUM_PAGE_COUNT } from "../lib/editions";
 
 /**
@@ -142,8 +142,10 @@ describe("generateBlueprintPdf (real jsPDF)", () => {
 
 describe("premium tier (real jsPDF)", () => {
   it("builds a substantially deeper edition and writes an inspectable sample", () => {
-    const free = generateBlueprintPdf(richProfile, "Amara Nightingale");
-    const premium = generateBlueprintPdf(richProfile, "Amara Nightingale", { tier: "premium" });
+    const name = "Amara Nightingale", birthDate = new Date(1988, 10, 22);
+    const real = calculateFullProfile(name, birthDate);
+    const free = generateBlueprintPdf(real, name);
+    const premium = generateBlueprintPdf(real, name, { tier: "premium", birthDate });
 
     const freePages = free.getNumberOfPages();
     const premiumPages = premium.getNumberOfPages();
@@ -156,7 +158,12 @@ describe("premium tier (real jsPDF)", () => {
     expect(raw.trimEnd().endsWith("%%EOF")).toBe(true);
 
     // The premium edition must be a genuine superset, not a relabelling.
+    expect(freePages).toBe(FREE_PAGE_COUNT);
     expect(premiumPages).toBe(PREMIUM_PAGE_COUNT);
+    // the birth date adds one page: the sums
+    expect(generateBlueprintPdf(real, name, { tier: "premium" }).getNumberOfPages()).toBe(PREMIUM_PAGE_COUNT - 1);
+    // numbers that do not belong to this name and date are refused, never printed
+    expect(() => generateBlueprintPdf(richProfile, name, { birthDate })).toThrow();
     expect(premiumPages).toBeGreaterThan(freePages + 20);
 
     // every page is emitted

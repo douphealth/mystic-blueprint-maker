@@ -11,6 +11,8 @@ export const premiumFileName = (name: string) =>
 interface PremiumPdfButtonProps {
   profile: NumerologyProfile;
   name: string;
+  /** the date the profile was calculated from, for the page that shows the sums */
+  birthDate: Date;
   /** start the download as soon as the component mounts */
   autoDownload?: boolean;
 }
@@ -22,7 +24,7 @@ interface PremiumPdfButtonProps {
  * existed, a paying customer landed on /payment-success and had nothing to
  * download.
  */
-const PremiumPdfButton = ({ profile, name, autoDownload }: PremiumPdfButtonProps) => {
+const PremiumPdfButton = ({ profile, name, birthDate, autoDownload }: PremiumPdfButtonProps) => {
   const [generating, setGenerating] = useState(false);
   const [done, setDone] = useState(false);
   const { toast } = useToast();
@@ -36,7 +38,7 @@ const PremiumPdfButton = ({ profile, name, autoDownload }: PremiumPdfButtonProps
     try {
       // ~60 pages of vector content, so the generator is loaded on demand
       const { generateBlueprintPdf } = await import("@/lib/blueprintPdf");
-      const doc = generateBlueprintPdf(profile, name, { tier: "premium" });
+      const doc = generateBlueprintPdf(profile, name, { tier: "premium", birthDate });
       doc.save(premiumFileName(name));
       setDone(true);
       setTimeout(() => setDone(false), 3000);

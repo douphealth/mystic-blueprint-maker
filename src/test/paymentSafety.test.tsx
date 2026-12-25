@@ -94,6 +94,22 @@ describe("a payment message that is late", () => {
     expect(isPremiumUnlocked()).toBe(false);
   });
 
+  it("gives the buyer something a person can act on when the message never comes", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+    at(<PaymentSuccess />, `/payment-success?session_id=${SID}`);
+    await pass(13_000);
+    const mail = screen.getByRole("link", { name: /email us about this order/i }).getAttribute("href")!;
+    expect(mail).toMatch(/^mailto:info@mysticaldigits\.com\?/);
+    expect(decodeURIComponent(mail)).toContain(`Order reference: ${SID}`);
+    fireEvent.click(screen.getByRole("button", { name: /copy my order link/i }));
+    await pass(50);
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/payment-success?session_id=${SID}`);
+    expect(screen.getByText(/^Copied\./)).toBeInTheDocument();
+    // the paid session is still remembered after asking for help
+    expect(pendingSession()).toBe(SID);
+  });
+
   it("is picked up on the next visit after the tab was closed", async () => {
     at(<PaymentSuccess />, `/payment-success?session_id=${SID}`);
     await pass(1_000); // closed before the first round of checks is over

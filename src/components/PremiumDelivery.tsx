@@ -30,7 +30,7 @@ interface PremiumDeliveryProps {
 
 const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
   const [error, setError] = useState("");
-  const [manual, setManual] = useState<{ profile: NumerologyProfile; name: string } | null>(null);
+  const [manual, setManual] = useState<{ profile: NumerologyProfile; name: string; dob: Date } | null>(null);
 
   const saved = useMemo(() => loadProfileAsDate(), []);
   // Older visits and email links could save a name in Greek or Cyrillic, or a
@@ -45,7 +45,7 @@ const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
   const [needsDetails, setNeedsDetails] = useState(() => stored === null);
 
   const ready = stored
-    ? { profile: calculateFullProfile(stored.name, stored.dob), name: stored.name }
+    ? { profile: calculateFullProfile(stored.name, stored.dob), name: stored.name, dob: stored.dob }
     : manual;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -68,12 +68,12 @@ const PremiumDelivery = ({ autoDownload = true }: PremiumDeliveryProps) => {
     setError("");
     // Replace the unusable details, so the reading page works from now on too.
     if (saved) saveProfile(trimmed, parsed);
-    setManual({ profile: calculateFullProfile(trimmed, parsed), name: trimmed });
+    setManual({ profile: calculateFullProfile(trimmed, parsed), name: trimmed, dob: parsed });
     setNeedsDetails(false);
   };
 
   if (ready) {
-    return <PremiumPdfButton profile={ready.profile} name={ready.name} autoDownload={autoDownload} />;
+    return <PremiumPdfButton profile={ready.profile} name={ready.name} birthDate={ready.dob} autoDownload={autoDownload} />;
   }
 
   if (!needsDetails) return null;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Lock, Heart, TrendingUp, Compass, Lightbulb, Download, Star, Loader2, Zap, Layers } from "lucide-react";
+import LookInside from "@/components/LookInside";
 import RestorePurchase from "@/components/RestorePurchase";
 import PendingPurchaseNotice from "@/components/PendingPurchaseNotice";
 import { pendingSession } from "@/lib/entitlement";
@@ -97,6 +98,9 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
           </div>
         ))}
       </div>
+
+      <h3 className="mb-3 text-center font-display text-lg text-foreground">Look inside</h3>
+      <LookInside className="mx-auto mb-8 max-w-lg" />
 
       {/* CTA */}
       <div className="text-center">
