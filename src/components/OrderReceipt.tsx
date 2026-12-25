@@ -62,8 +62,9 @@ const OrderReceipt = ({ receipt, email }: OrderReceiptProps) => {
         )}
       </dl>
       <p className="mt-3 leading-relaxed">
-        Stripe emails your payment receipt to this address. To open the Premium Edition on another device, use
-        "Already purchased? Restore it" on the reading page and we'll email you an unlock link.
+        Stripe emails your payment receipt to this address. To open the Premium Edition on another device, open{" "}
+        <a href="/restore" className="underline underline-offset-2 hover:text-foreground">blueprint.mysticaldigits.com/restore</a>{" "}
+        there and we'll email you an unlock link.
       </p>
     </section>
   );

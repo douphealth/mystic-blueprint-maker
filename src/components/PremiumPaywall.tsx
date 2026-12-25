@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Lock, Heart, TrendingUp, Compass, Lightbulb, Download, Star, Loader2, Zap, Layers } from "lucide-react";
 import LookInside from "@/components/LookInside";
@@ -10,8 +10,8 @@ import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL, PREMIUM_PAGE_COUNT } from "@/lib/e
 import { useToast } from "@/hooks/use-toast";
 
 const premiumModules = [
-  { icon: Compass, title: "Deep Shadow Pattern Analysis", desc: "The trigger, the coping move, the cost, and the mature response — for every number in your chart" },
-  { icon: Heart, title: "Relationship Compatibility Map", desc: "Your numbers read against all 12 Life Paths, with themes to talk about and patterns to watch" },
+  { icon: Compass, title: "Deep Shadow Pattern Analysis", desc: "The trigger, the coping move, the cost, and the mature response — for your Life Path, Expression, Soul Urge, Personality and Birthday numbers" },
+  { icon: Heart, title: "Relationship Compatibility Map", desc: "Your Life Path read against all 12 Life Paths, with themes to talk about and patterns to watch" },
   { icon: Layers, title: "Life Phase Map (Pinnacles & Challenges)", desc: "All 4 Pinnacles with exact age ranges, and all 4 Challenges worked through one at a time" },
   { icon: Star, title: "Personalised Lucky Codes", desc: "Power colours, crystal, element, direction, favourable days and numbers, plus an affirmation per number" },
   { icon: Lightbulb, title: "Career & Purpose Alignment", desc: "Environments, roles and industries for your Expression — plus a 7-line fit grid for any opportunity" },
@@ -34,6 +34,13 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
   const { toast } = useToast();
 
   const [notice, setNotice] = useState("");
+
+  // Back from Stripe: the browser shows this page as it was left, with the button still on "Processing".
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setLoading(false); };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   const handleUnlock = async () => {
     setLoading(true);
@@ -77,7 +84,7 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
         </h2>
         <p className="font-body text-lg text-foreground/85 max-w-md mx-auto leading-relaxed">
           You've read your six core numbers in a {FREE_PAGE_COUNT}-page workbook. The Premium Edition
-          is {PREMIUM_PAGE_COUNT} pages — nine further sections that turn the reading into a working system.
+          is {PREMIUM_PAGE_COUNT} pages — ten further sections that turn the reading into a working system.
         </p>
       </div>
 

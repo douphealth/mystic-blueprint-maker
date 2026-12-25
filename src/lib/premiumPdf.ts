@@ -1331,12 +1331,15 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
   const py = PERSONAL_YEAR_DEEP[profile.personalYear] ?? PERSONAL_YEAR_DEEP[1];
   const year = profile.year;
 
+  // "a 6 year", but "an 8 year" and "an 11 year"
+  const aYear = `${[8, 11].includes(profile.personalYear) ? "an" : "a"} ${profile.personalYear} year`;
+
   sectionPage(
     kit,
     "Part Two · Annual Forecast",
     "Section Nine",
     `Your Personal Year ${profile.personalYear} In Depth`,
-    `In the nine-year cycle, ${year} is a ${profile.personalYear} year for you. This is how tradition reads it, and how you could use it.`,
+    `In the nine-year cycle, ${year} is ${aYear} for you. This is how tradition reads it, and how you could use it.`,
   );
 
   kit.ensure(52);
@@ -1384,7 +1387,7 @@ export function premiumForecastDeep(kit: PdfKit, profile: NumerologyProfile, nam
   });
   kit.y = wTop + 22 + 6;
   kit.para(
-    `For you, ${year} is step ${norm} of 9${norm !== profile.personalYear ? ` (an ${profile.personalYear} year stands on step ${norm})` : ""}. ${norm < 5 ? "The first half of the story is about beginning and building." : norm === 5 ? "This is the turning point in the middle of the story." : "The second half of the story is about caring for, understanding, and finishing what was begun."}`,
+    `For you, ${year} is step ${norm} of 9${norm !== profile.personalYear ? ` (${aYear} stands on step ${norm})` : ""}. ${norm < 5 ? "The first half of the story is about beginning and building." : norm === 5 ? "This is the turning point in the middle of the story." : "The second half of the story is about caring for, understanding, and finishing what was begun."}`,
     9.8,
     kit.C.INK_FAINT,
     "italic",

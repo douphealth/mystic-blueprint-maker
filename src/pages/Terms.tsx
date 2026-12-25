@@ -44,8 +44,8 @@ const Terms = () => (
         Payment is handled by Stripe. We never see or store your card details. Stripe emails you a receipt.
       </li>
       <li>
-        Getting it again: the Premium Edition stays unlocked in the browser you bought it in. On another device, use
-        "Already purchased? Restore it" on the reading page and we'll email a one-time unlock link to the address you
+        Getting it again: the Premium Edition stays unlocked in the browser you bought it in. On another device, open{" "}
+        <a href="/restore">blueprint.mysticaldigits.com/restore</a> and we'll email a one-time unlock link to the address you
         paid with.
       </li>
       <li>The PDF is for your personal use. Please don't resell or republish it.</li>
