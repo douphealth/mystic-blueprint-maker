@@ -13,6 +13,7 @@ import PremiumPdfButton from "@/components/PremiumPdfButton";
 import { getInterpretationSafe, birthdayInterpretations } from "@/lib/interpretations";
 import type { LifePathLeadResult } from "@/lib/lifePathLead";
 import { calculateFullProfile, getCategoryColor, getNumberCategory, nameUnreadable } from "@/lib/numerology";
+import { PREMIUM_PAGE_LABEL } from "@/lib/editions";
 
 interface ReadingProps {
   name: string;
@@ -34,6 +35,10 @@ const Reading = ({
 }: ReadingProps) => {
   const profile = calculateFullProfile(name, dob);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // The paid edition can be looked at and bought without the email step.
+  const [offerOpen, setOfferOpen] = useState(false);
+  const toOffer = () => document.getElementById("offer")?.scrollIntoView({ block: "start" });
+  useEffect(() => { if (offerOpen) toOffer(); }, [offerOpen]);
 
   // A new screen in the same page: start at the top and tell screen readers.
   useEffect(() => {
@@ -102,6 +107,12 @@ const Reading = ({
         {unlocked && delivery && <DeliveryNotice email={email} delivery={delivery} />}
 
         {unlocked && <FreePdfButton profile={profile} name={name} autoDownload={autoDownload} />}
+        {unlocked && !premiumUnlocked && (
+          <p className="-mt-3 mb-6 text-center font-ui text-sm leading-relaxed text-foreground/80">
+            The paid Complete Mystical Blueprint is a {PREMIUM_PAGE_LABEL} PDF with ten more sections, $7.99 once.{" "}
+            <button type="button" onClick={toOffer} className="tap text-primary underline underline-offset-2">See what it adds</button>
+          </p>
+        )}
 
         <div className="space-y-3">
           {numbers.map((n, i) => (
@@ -132,13 +143,21 @@ const Reading = ({
               ) : premiumUnlocked ? (
                 <PremiumPdfButton profile={profile} name={name} birthDate={dob} />
               ) : (
-                <PremiumPaywall email={email} onUnlocked={onPremiumUnlocked} />
+                <div id="offer"><PremiumPaywall email={email} onUnlocked={onPremiumUnlocked} /></div>
               )}
             </div>
           </>
         ) : (
           <div className="mt-8">
             <EmailGate userName={name} birthDate={dob} onComplete={onEmail} />
+            {offerOpen ? (
+              <div id="offer" className="mt-12"><PremiumPaywall onUnlocked={onPremiumUnlocked} /></div>
+            ) : (
+              <p className="mt-6 text-center font-ui text-sm leading-relaxed text-foreground/80">
+                The paid Complete Mystical Blueprint, $7.99 once, does not need this step.{" "}
+                <button type="button" onClick={() => setOfferOpen(true)} className="tap text-primary underline underline-offset-2">See what is in it</button>
+              </p>
+            )}
           </div>
         )}
 

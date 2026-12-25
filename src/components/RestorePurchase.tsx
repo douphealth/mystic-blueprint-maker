@@ -116,7 +116,7 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="min-h-[32px] font-ui text-sm text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-muted-foreground/60 transition-colors"
+          className="tap min-h-[32px] font-ui text-sm text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-muted-foreground/60 transition-colors"
         >
           Already purchased? Restore it
         </button>
@@ -173,7 +173,7 @@ const RestorePurchase = ({ defaultEmail, onRestored, startOpen = false }: Restor
             setOpen(false);
             setError("");
           }}
-          className="font-ui text-xs text-muted-foreground"
+          className="h-11 font-ui text-xs text-muted-foreground"
         >
           Cancel
         </Button>

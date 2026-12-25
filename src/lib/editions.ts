@@ -18,6 +18,9 @@ export const PREMIUM_PAGE_COUNT = 61;
 /** what to say in marketing copy — never claim more than the minimum */
 export const PREMIUM_PAGE_LABEL = "60+ page";
 
+/** Full refund within this many days, confirmed by the owner on 25 Nov 2026. The terms page and the offer both say it. */
+export const REFUND_DAYS = 14;
+
 export const FREE_EDITION = {
   name: "Free Blueprint",
   pages: FREE_PAGE_COUNT,

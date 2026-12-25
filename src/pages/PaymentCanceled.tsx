@@ -66,9 +66,9 @@ const PaymentCanceled = () => {
 
         {!owned && <p className="mt-6 font-ui text-sm leading-relaxed text-muted-foreground">
           Did you get a Stripe receipt, or does your bank show a payment? Then please don't pay again.{" "}
-          <a href="/restore" className="inline-block py-1 underline underline-offset-4 hover:text-foreground">Restore your purchase</a>{" "}
+          <a href="/restore" className="tap inline-block py-1 underline underline-offset-4 hover:text-foreground">Restore your purchase</a>{" "}
           or{" "}
-          <a href="https://mysticaldigits.com/contact-us/" className="inline-block py-1 underline underline-offset-4 hover:text-foreground">contact us</a>.
+          <a href="https://mysticaldigits.com/contact-us/" className="tap inline-block py-1 underline underline-offset-4 hover:text-foreground">contact us</a>.
         </p>}
       </main>
       <LegalFooter className="w-full max-w-3xl mt-12" />
