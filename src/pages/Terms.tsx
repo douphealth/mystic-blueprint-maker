@@ -1,15 +1,14 @@
 import LegalPage from "./LegalPage";
-import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL } from "@/lib/editions";
+import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL, REFUND_DAYS } from "@/lib/editions";
 
 /**
  * Terms for the Blueprint app and the paid PDF, including the refund
  * policy that the paywall links to (#refunds).
  *
- * REFUND_DAYS: 14-day full refund, confirmed by the owner on 25 Nov 2026.
+ * REFUND_DAYS (in lib/editions, the offer names it too): 14-day full refund, confirmed by the owner on 25 Nov 2026.
  * It matches the EU cooling-off period, so EU buyers are covered without a separate
  * "waive your right of withdrawal" checkbox at checkout.
  */
-export const REFUND_DAYS = 14;
 
 const Terms = () => (
   <LegalPage title="Terms & refund policy" updated="25 December 2026">

@@ -49,7 +49,7 @@ const ConsentBanner = () => {
     >
       <p className="text-xs leading-relaxed">
         May Google Analytics count your visit? It sets cookies. We never send it your name, birth date or email.{" "}
-        <a href="/privacy" target="_blank" rel="noopener" className="inline-block py-1 underline underline-offset-4">
+        <a href="/privacy" target="_blank" rel="noopener" className="tap inline-block py-1 underline underline-offset-4">
           Privacy
         </a>
       </p>

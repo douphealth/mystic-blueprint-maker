@@ -48,8 +48,31 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- The top of the first screen, with the same words and classes as src/pages/Index.tsx (a test compares them), so it can be
+           read before the script has run. React puts the real page in its place. -->
+      <div class="starfield flex min-h-screen flex-col items-center overflow-x-clip bg-background px-4">
+        <div class="relative z-10 w-full max-w-lg pb-12 pt-6 text-center md:pt-14">
+          <p class="mb-4 font-ui text-sm tracking-wide"><a href="https://mysticaldigits.com/" class="tap inline-block py-2 text-primary hover:underline">MysticalDigits</a></p>
+          <h1 class="mb-3 font-display text-3xl leading-[1.1] text-gradient-gold md:text-5xl">Free Numerology Blueprint</h1>
+          <p class="mb-6 font-body text-lg leading-relaxed text-foreground/85 md:text-xl">Enter your birth name and date to see your six core numbers and what each one means.</p>
+          <div aria-hidden="true" class="w-full rounded-2xl border border-border bg-card/60" style="height:334px"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Only for a new visitor on the first page. Every other page, and everybody who has been here, gets the right screen from the app.
+      (function () {
+        var fits = false;
+        try {
+          fits = location.pathname === "/" && !location.hash && !/[?&](name|full_?name|dob|birth|email|restore|session)/i.test(location.search) &&
+            !["md:blueprint-profile", "md:pending-session", "md:premium-unlocked"].some(function (k) { return localStorage.getItem(k); });
+        } catch (e) { /* no storage: let the app decide */ }
+        if (!fits) document.getElementById("root").textContent = "";
+      })();
+    </script>
     <noscript>
+      <style>#root { display: none }</style>
       <main style="max-width:640px;margin:40px auto;padding:0 16px;font-family:Georgia,serif;color:#e8e2d0;background:#0f111a;line-height:1.6">
         <h1>Free Numerology Blueprint</h1>
         <p>This free tool calculates your Life Path, Destiny, Soul Urge, Personality, Birthday and Personal Year numbers from your birth name and date, with a written reading for each. It needs JavaScript to run.</p>

@@ -5,7 +5,7 @@ import RestorePurchase from "@/components/RestorePurchase";
 import PendingPurchaseNotice from "@/components/PendingPurchaseNotice";
 import { pendingSession } from "@/lib/entitlement";
 import { useCheckout } from "@/hooks/useCheckout";
-import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL, PREMIUM_PAGE_COUNT } from "@/lib/editions";
+import { FREE_PAGE_COUNT, PREMIUM_PAGE_LABEL, PREMIUM_PAGE_COUNT, REFUND_DAYS } from "@/lib/editions";
 
 const premiumModules = [
   { icon: Compass, title: "Deep Shadow Pattern Analysis", desc: "The trigger, the coping move, the cost, and the mature response — for your Life Path, Expression, Soul Urge, Personality and Birthday numbers" },
@@ -45,8 +45,11 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
           Go Deeper — The Complete Mystical Blueprint
         </h2>
         <p className="font-body text-lg text-foreground/85 max-w-md mx-auto leading-relaxed">
-          You've read your six core numbers in a {FREE_PAGE_COUNT}-page workbook. The Complete Mystical Blueprint
-          is {PREMIUM_PAGE_COUNT} pages — ten further sections that turn the reading into a working system.
+          {email
+            ? `You've read your six core numbers in a ${FREE_PAGE_COUNT}-page workbook.`
+            : "Your six core numbers are the free part."}{" "}
+          The Complete Mystical Blueprint is {PREMIUM_PAGE_COUNT} pages — ten further sections that turn the reading into
+          a working system. US$7.99, paid once.
         </p>
       </div>
 
@@ -92,9 +95,9 @@ const PremiumPaywall = ({ email, onUnlocked }: PremiumPaywallProps) => {
           </p>
           <p className="font-ui text-xs text-muted-foreground mt-2 max-w-md mx-auto leading-relaxed">
             Secure checkout by Stripe. It may show the price in your own currency; you see the exact amount before you
-            pay. By paying you agree to the{" "}
+            pay. After paying you come back here and download the PDF. By paying you agree to the{" "}
             <a href="/terms" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">terms</a>.
-            {" "}Refunds: see our{" "}
+            {" "}Full refund if you ask within {REFUND_DAYS} days: see our{" "}
             <a href="/terms#refunds" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">refund policy</a>.
             {" "}How we handle your data:{" "}
             <a href="/privacy" target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-foreground">privacy notice</a>.

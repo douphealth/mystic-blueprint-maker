@@ -23,7 +23,7 @@ const LegalPage = ({ title, updated, children }: { title: string; updated: strin
   return (
     <div className="min-h-screen bg-background px-5 py-10">
       <main className="max-w-2xl mx-auto font-body text-foreground/80 leading-relaxed">
-        <Link to="/" className="inline-flex items-center gap-1.5 font-ui text-xs text-muted-foreground hover:text-foreground mb-8">
+        <Link to="/" className="tap inline-flex items-center gap-1.5 font-ui text-xs text-muted-foreground hover:text-foreground mb-8">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to the Blueprint
         </Link>
         <h1 className="font-display text-3xl text-gradient-gold mb-2">{title}</h1>

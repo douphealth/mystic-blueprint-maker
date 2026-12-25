@@ -112,6 +112,9 @@ const Index = () => {
       if (saved) { open(saved); return; }
     }
 
+    // The page was loaded again while the reading was open (phones do that by themselves): open it again.
+    if (window.history.state?.mdReading && saved && !nameParam && !dobParam) { open(saved); return; }
+
     const handoff = readHandoff();
     // From the free-Blueprint email: name and date are both there and the
     // email was already given, so open the reading itself.
@@ -217,7 +220,7 @@ const Index = () => {
     <div className="starfield flex min-h-screen flex-col items-center overflow-x-clip bg-background px-4">
       <main className="relative z-10 w-full max-w-lg pb-12 pt-6 text-center md:pt-14">
         <p className="mb-4 font-ui text-sm tracking-wide">
-          <a href="https://mysticaldigits.com/" className="inline-block py-2 text-primary hover:underline">MysticalDigits</a>
+          <a href="https://mysticaldigits.com/" className="tap inline-block py-2 text-primary hover:underline">MysticalDigits</a>
         </p>
         <h1 className="mb-3 font-display text-3xl leading-[1.1] text-gradient-gold md:text-5xl">
           Free Numerology Blueprint
@@ -244,7 +247,7 @@ const Index = () => {
               <span>Welcome back. Open the reading for <strong className="text-primary">{saved.name}</strong></span>
               <span aria-hidden="true" className="text-primary">→</span>
             </button>
-            <button type="button" onClick={handleForget} className="mt-1 min-h-[32px] font-ui text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+            <button type="button" onClick={handleForget} className="tap mt-1 min-h-[32px] font-ui text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
               Remove it from this device
             </button>
           </div>
@@ -264,7 +267,7 @@ const Index = () => {
         {!premiumUnlocked && (
           <p className="mt-2 font-ui text-sm text-muted-foreground">
             Bought the Complete Mystical Blueprint?{" "}
-            <a href="/restore" className="inline-block py-1 text-primary underline underline-offset-2">Restore it</a>
+            <a href="/restore" className="tap inline-block py-1 text-primary underline underline-offset-2">Restore it</a>
           </p>
         )}
       </main>
