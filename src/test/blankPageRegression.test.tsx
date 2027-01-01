@@ -21,16 +21,6 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: null, session: null, loading: false }),
 }));
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
-    from: vi.fn().mockReturnValue({ insert: vi.fn().mockResolvedValue({ error: null }) }),
-    auth: {
-      onAuthStateChange: vi.fn().mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } }),
-      getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
-    },
-  },
-}));
-
 const setSearch = (s: string) => {
   Object.defineProperty(window, "location", {
     writable: true,
