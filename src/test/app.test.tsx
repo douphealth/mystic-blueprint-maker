@@ -74,21 +74,6 @@ vi.mock("@/contexts/AuthContext", () => {
   };
 });
 
-// Mock Supabase
-vi.mock("@/integrations/supabase/client", () => {
-  return {
-    supabase: {
-      from: vi.fn().mockReturnValue({
-        insert: vi.fn().mockResolvedValue({ error: null }),
-      }),
-      auth: {
-        onAuthStateChange: vi.fn().mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } }),
-        getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
-      },
-    },
-  };
-});
-
 const mockProfile: NumerologyProfile = {
   lifePath: 5,
   expression: 3,

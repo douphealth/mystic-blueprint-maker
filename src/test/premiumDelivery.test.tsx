@@ -57,16 +57,6 @@ const { mockFetch } = vi.hoisted(() => ({ mockFetch: vi.fn() }));
 // backend host did not exist at all.
 vi.stubGlobal("fetch", mockFetch);
 
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
-    from: vi.fn().mockReturnValue({ insert: vi.fn().mockResolvedValue({ error: null }) }),
-    auth: {
-      onAuthStateChange: vi.fn().mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } }),
-      getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
-    },
-  },
-}));
-
 /** The default the suite runs under: the backend is unreachable. */
 const backendDown = () => mockFetch.mockRejectedValue(new TypeError("Failed to fetch"));
 
